@@ -524,6 +524,531 @@ html.mgx-big .mgx-bar{font-size:14px}
   /* ---------------- sfx ---------------- */
   MG.ok = function () {
     if (!MG.ensure()) { return; }
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe3c4">
+<meta name="description" content="Music Games with Mr Ahmed: twelve listening, rhythm and note-reading games for Foundation 1 to Year 6.">
+<title>Music Games with Mr Ahmed</title>
+<style>
+
+:root{
+  --ink:#2b2440;
+  --coral:#ff6b5a;
+  --gold:#ffc247;
+  --teal:#2fb8a6;
+  --violet:#a98bf0;
+  --sky:#5cc9e8;
+  --lime:#8ed14b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;
+  background:radial-gradient(circle at 50% 0%,#fff6e6 0%,#ffe3c4 45%,#ffd0a8 100%);
+  color:var(--ink);
+  display:flex;justify-content:center;
+  padding:12px 12px 20px;
+  overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;
+}
+.wrap{width:100%;max-width:520px;display:flex;flex-direction:column;gap:9px;text-align:center}
+.wrap.wide{max-width:1100px}
+h1{font-size:clamp(22px,6.4vw,30px);margin:0;letter-spacing:.4px}
+.sub{margin:0;font-size:clamp(12px,3.6vw,15px);opacity:.75;line-height:1.35}
+.hud{display:flex;justify-content:center;gap:8px;font-size:13px;font-weight:bold;flex-wrap:wrap}
+.pill{background:#fff;border-radius:999px;padding:5px 13px;box-shadow:0 2px 0 rgba(43,36,64,.12)}
+.stage{position:relative;width:100%;border-radius:18px;
+  background:linear-gradient(#fffaf2,#ffe9d4);
+  box-shadow:inset 0 0 0 3px rgba(43,36,64,.07);overflow:hidden;touch-action:manipulation}
+.msg{min-height:2.7em;margin:1px 0 0;font-size:clamp(14px,4vw,17px);font-weight:bold;line-height:1.3;
+  display:flex;align-items:center;justify-content:center}
+.msg.good{color:#178a66}
+.msg.bad{color:#d0452f}
+button{font-family:inherit;font-size:clamp(17px,5vw,21px);font-weight:bold;color:#fff;
+  border:0;border-radius:16px;padding:15px 10px;background:var(--teal);
+  box-shadow:0 6px 0 #1f8d7f;cursor:pointer;
+  transition:transform .06s,box-shadow .06s;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 3px 0 #1f8d7f}
+button.coral{background:var(--coral);box-shadow:0 6px 0 #d0452f}
+button.coral:active{box-shadow:0 3px 0 #d0452f}
+button.gold{background:var(--gold);color:#5a3a00;box-shadow:0 6px 0 #d99a00}
+button.gold:active{box-shadow:0 3px 0 #d99a00}
+button.violet{background:var(--violet);box-shadow:0 6px 0 #7d5fd0}
+button.violet:active{box-shadow:0 3px 0 #7d5fd0}
+button:disabled{opacity:.4;box-shadow:none;transform:none}
+.foot{margin:2px 0 0;font-size:12px;opacity:.6}
+.foot a{color:inherit}
+.row{display:flex;gap:9px}
+.row>button{flex:1}
+
+/* cards used by most games */
+.card{background:#fff;border-radius:16px;box-shadow:0 4px 0 rgba(43,36,64,.14);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  cursor:pointer;transition:transform .08s,box-shadow .08s;border:3px solid transparent}
+.card:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(43,36,64,.14)}
+.card .ico{font-size:clamp(26px,8vw,38px);line-height:1.05}
+.card .lbl{font-size:clamp(11px,3.2vw,14px);font-weight:bold;opacity:.8}
+.card.lit{border-color:var(--gold);background:#fff8e2;transform:translateY(-4px);box-shadow:0 8px 0 rgba(43,36,64,.14)}
+.card.right{border-color:var(--teal);background:#e8fbf6}
+.card.wrong{border-color:var(--coral);background:#ffece9}
+
+@keyframes popIn{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:popIn .25s ease-out}
+@keyframes shakeX{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shakeX .35s}
+@keyframes glowPulse{0%{box-shadow:0 0 0 0 rgba(255,194,71,.9)}70%{box-shadow:0 0 0 16px rgba(255,194,71,0)}100%{box-shadow:0 0 0 0 rgba(255,194,71,0)}}
+.pulse{animation:glowPulse 1.4s ease-out infinite}
+
+/* confetti */
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:.95}
+@keyframes fall{to{transform:translateY(520px) rotate(540deg);opacity:.9}}
+
+/* piano keys */
+.keys{position:relative;display:flex;height:clamp(120px,34vw,180px);width:100%;padding:8px;gap:4px}
+.key{position:relative;flex:1;border-radius:0 0 12px 12px;background:linear-gradient(#fff,#f3ece2);
+  box-shadow:0 5px 0 #cfc3b2,inset 0 -8px 10px rgba(0,0,0,.05);border:0;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;
+  font-size:clamp(11px,3vw,14px);font-weight:bold;color:#9a8c78;cursor:pointer}
+.key:active,.key.lit{background:linear-gradient(#ffe9c9,#ffd79b);box-shadow:0 2px 0 #cfc3b2}
+.key.right{background:linear-gradient(#c9f3e6,#9fe6d2)}
+.key.wrong{background:linear-gradient(#ffd6cf,#ffb5a8)}
+
+/* inline svg icons */
+.ico-svg{width:1.5em;height:1.5em;display:block;flex:0 0 auto}
+
+
+</style>
+<style>
+/* MGX - shared student layer: name, score/best, rhythm studio, settings */
+.mgx-bar{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;
+  font-size:12.5px;font-weight:bold;line-height:1}
+.mgx-chip{background:#fff;border:0;border-radius:999px;padding:7px 12px;
+  box-shadow:0 2px 0 rgba(43,36,64,.12);font:inherit;color:inherit;cursor:pointer;
+  display:inline-flex;gap:5px;align-items:center;max-width:70vw;overflow:hidden}
+.mgx-chip:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(43,36,64,.12)}
+.mgx-chip .mgx-ico{display:inline-flex;align-items:center}
+.mgx-chip .mgx-ico svg{width:14px;height:14px;display:block}
+.mgx-chip.who{background:#fff3d8}
+.mgx-chip.best{background:#e8fbf6;color:#178a66}
+.mgx-chip.go{background:var(--teal,#2fb8a6);color:#fff;box-shadow:0 2px 0 #1f8d7f}
+.mgx-chip.set{padding:7px 10px}
+.mgx-name{max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.mgx-sheet{position:fixed;inset:0;background:rgba(24,17,40,.48);z-index:900;
+  display:flex;align-items:flex-end;justify-content:center;padding:8px;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.mgx-sheet.hide{display:none}
+.mgx-inner{background:#fffaf2;border-radius:20px;padding:12px 12px 14px;width:100%;max-width:540px;
+  max-height:90vh;overflow:auto;text-align:left;box-shadow:0 -8px 30px rgba(20,10,40,.3);
+  display:flex;flex-direction:column;gap:9px}
+.mgx-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mgx-head h2{margin:0;font-size:17px;letter-spacing:.3px}
+.mgx-x{border:0;background:#fff;border-radius:999px;width:32px;height:32px;font-size:17px;
+  font-weight:bold;cursor:pointer;color:inherit;box-shadow:0 2px 0 rgba(43,36,64,.14)}
+.mgx-lab{font-size:12px;font-weight:bold;opacity:.65;margin:0}
+.mgx-inrow{display:flex;gap:8px}
+.mgx-inrow input{flex:1;font:inherit;font-size:17px;font-weight:bold;color:inherit;
+  border:3px solid #efe2cd;border-radius:14px;padding:10px 12px;background:#fff;min-width:0}
+.mgx-inrow input:focus{outline:0;border-color:var(--teal,#2fb8a6)}
+.mgx-save{font:inherit;font-size:16px;font-weight:bold;color:#fff;border:0;border-radius:14px;
+  padding:10px 16px;background:var(--teal,#2fb8a6);box-shadow:0 4px 0 #1f8d7f;cursor:pointer}
+.mgx-save:active{transform:translateY(2px);box-shadow:0 2px 0 #1f8d7f}
+
+/* rhythm studio */
+.mgx-pal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mgx-pal button{font:inherit;font-size:12px;font-weight:bold;color:inherit;background:#fff;box-shadow:none;
+  border:3px solid #efe2cd;border-radius:13px;padding:7px 2px 5px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:1px}
+.mgx-pal button.on{border-color:var(--coral,#ff6b5a);background:#fff1ec;box-shadow:0 3px 0 var(--coral,#ff6b5a)}
+.mgx-pal .g{font-size:17px;line-height:1}
+.mgx-pal .s{font-size:10.5px;opacity:.7}
+.mgx-grid{display:flex;flex-direction:column;gap:6px}
+.mgx-row{display:flex;gap:6px;align-items:center}
+.mgx-bnum{flex:0 0 16px;font-size:11px;font-weight:bold;opacity:.45;text-align:center}
+.mgx-cells{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mgx-cell{font:inherit;color:inherit;background:#fff;box-shadow:none;border:3px solid #efe2cd;border-radius:12px;
+  min-height:46px;cursor:pointer;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:0;padding:2px}
+.mgx-cell .g{font-size:16px;line-height:1.05}
+.mgx-cell .s{font-size:9.5px;font-weight:bold;opacity:.65;white-space:nowrap}
+.mgx-cell.empty{background:#fffdf8;border-style:dashed}
+.mgx-cell.empty .g{opacity:.35;font-size:15px}
+.mgx-cell.on{border-color:var(--coral,#ff6b5a);background:#ffe9e3;transform:scale(1.04)}
+.mgx-beats{display:flex;gap:5px;justify-content:center;margin-top:-2px}
+.mgx-beats i{width:8px;height:8px;border-radius:50%;background:#e3d6c1;transition:background .08s}
+.mgx-beats i.on{background:var(--coral,#ff6b5a);transform:scale(1.25)}
+.mgx-namebar{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:20px}
+.mgx-namebar span{font-size:12px;font-weight:bold;background:#fff;border-radius:8px;padding:3px 7px;
+  box-shadow:0 2px 0 rgba(43,36,64,.1)}
+.mgx-namebar span.on{background:var(--gold,#ffc247);color:#5a3a00}
+.mgx-ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mgx-ctrl button{font:inherit;font-size:14px;font-weight:bold;color:#fff;border:0;border-radius:12px;
+  padding:10px 14px;background:var(--coral,#ff6b5a);box-shadow:0 4px 0 #d0452f;cursor:pointer}
+.mgx-ctrl button.alt{background:#fff;color:inherit;box-shadow:0 3px 0 rgba(43,36,64,.16);padding:9px 12px}
+.mgx-ctrl button.on{background:var(--teal,#2fb8a6);box-shadow:0 4px 0 #1f8d7f}
+.mgx-ctrl button:active{transform:translateY(2px)}
+.mgx-tempo{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:bold;opacity:.8}
+.mgx-tempo input{width:86px;accent-color:var(--coral,#ff6b5a)}
+.mgx-vol{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:bold}
+.mgx-vol input{flex:1;accent-color:var(--teal,#2fb8a6)}
+.mgx-hint{font-size:11.5px;line-height:1.35;opacity:.62;margin:0}
+@media (min-width:700px){ .mgx-bar{font-size:13px} .mgx-inner{max-width:600px} }
+
+/* projector / TV: opt-in bigger page, set from Settings */
+html.mgx-big .wrap{zoom:1.35}
+html.mgx-big .mgx-bar{font-size:14px}
+@media (min-width:1100px){ html.mgx-big .wrap{zoom:1.6} }
+
+</style>
+<style>
+  .wrap{max-width:760px}
+  .hero{position:relative;overflow:hidden;border-radius:24px;padding:18px 14px 16px;
+    background:linear-gradient(150deg,#fff6e6 0%,#ffe6c6 45%,#ffd9c9 100%);
+    box-shadow:inset 0 0 0 3px rgba(43,36,64,.06),0 6px 0 rgba(43,36,64,.10)}
+  .hero .notes{position:absolute;inset:0;pointer-events:none;opacity:.22;font-size:26px;color:#b06a4a}
+  .hero .notes span{position:absolute;animation:float 6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-9px) rotate(6deg)}}
+  .hero h1{font-size:clamp(27px,8.4vw,44px);line-height:1;letter-spacing:.5px;margin:0}
+  .hero .by{display:block;font-size:clamp(15px,4.6vw,22px);font-weight:bold;color:var(--coral);
+    letter-spacing:.6px;margin-top:4px}
+  .hero .ar{display:block;font-size:clamp(13px,4vw,17px);opacity:.8;margin-top:7px;direction:rtl}
+  .hero .tag{display:inline-block;margin-top:10px;background:#fff;border-radius:999px;
+    padding:6px 14px;font-size:12.5px;font-weight:bold;box-shadow:0 2px 0 rgba(43,36,64,.12)}
+  .sec{margin-top:6px}
+  .sec h2{font-size:13px;letter-spacing:1.4px;text-transform:uppercase;opacity:.55;margin:10px 0 6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .gcard{position:relative;background:#fff;border-radius:18px;padding:12px 8px 10px;text-decoration:none;
+    color:var(--ink);box-shadow:0 5px 0 rgba(43,36,64,.14);display:flex;flex-direction:column;
+    align-items:center;gap:3px;border-top:6px solid var(--c);transition:transform .08s,box-shadow .08s}
+  .gcard:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(43,36,64,.14)}
+  .gcard .num{width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-weight:bold;
+    display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+  .gcard .name{font-size:clamp(12.5px,3.5vw,15px);font-weight:bold;line-height:1.15}
+  .gcard .hint{font-size:11px;opacity:.62;line-height:1.2}
+  .gcard .best{font-size:10.5px;font-weight:bold;color:#1f8d7f;min-height:13px}
+  @media (min-width:620px){ .grid{grid-template-columns:1fr 1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="notes" aria-hidden="true">
+      <span style="left:6%;top:12%">♩</span><span style="left:22%;top:64%;animation-delay:.6s">♫</span>
+      <span style="left:74%;top:10%;animation-delay:1.2s">♬</span><span style="left:88%;top:56%;animation-delay:.3s">♩</span>
+      <span style="left:46%;top:78%;animation-delay:.9s">♪</span>
+    </div>
+    <h1>Music Games<span class="by">with Mr Ahmed</span></h1>
+    <span class="ar">١٢ لعبة موسيقى — اسمع، إيقاع، واقرأ النوتة</span>
+    <div><span class="tag">Tap a game to play · sound on</span></div>
+  </div>
+
+  <div class="sec">
+    <h2>Listen &amp; guess</h2>
+    <div class="grid">
+      <a class="gcard" style="--c:#a98bf0" href="higher-lower.html" data-key="higher-lower">
+        <span class="num">1</span><span class="name">Higher or Lower</span>
+        <span class="hint">Which note is higher?</span><span class="best"></span></a>
+      <a class="gcard" style="--c:#ff6b5a" href="hidden-instrument.html" data-key="hidden-instrument">
+        <span class="num">2</span><span class="name">Hidden Instrument</span>
+        <span class="hint">Guess what you hear</span><span class="best"></span></a>
+      <a class="gcard" style="--c:#ff9f43" href="loud-soft.html" data-key="loud-soft">
+        <span class="num">3</span><span class="name">Loud or Soft</span>
+        <span class="hint">Forte or piano?</span><span class="best"></span></a>
+      <a class="gcard" style="--c:#2fb8a6" href="melody-memory.html" data-key="melody-memory">
+        <span class="num">4</span><span class="name">Melody Memory</span>
+        <span class="hint">Repeat the tune</span><span class="best"></span></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Rhythm &amp; beat</h2>
+    <div class="grid">
+      <a class="gcard" style="--c:#ffc247" href="name-rhythm.html" data-key="name-rhythm">
+        <span class="num">5</span><span class="name">My Name in Rhythm</span>
+        <span class="hint">Your name becomes a beat</span><span class="best"></span></a>
+      <a class="gcard" style="--c:#8ed14b" href="echo-rhythm.html" data-key="echo-rhythm">
+        <span class="num">6</span><span class="name">Echo Rhythm</span>
+        <span class="hint">Play it back on the drum</span><span class="best"></span></a>
+      <a class="gcard" style="--c:#a98bf0" href="body-rhythm.html" data-key="body-rhythm">
+        <span class="num">7</span><span class="name">Body Rhythm</span>
+        <span class="hint">Clap, snap, stomp</span><span class="best"></span></a>
+      <a class="gcard" style="--c:#5cc9e8" href="find-the-symbol.html" data-key="find-the-symbol">
+        <span class="num">8</span><span class="name">Find the Symbol</span>
+        <span class="hint">Which cup is hiding it?</span><span class="best"></span></a>
+      <a class="gcard" style="--c:#ff6b5a" href="rhythm-composer.html" data-key="rhythm-composer">
+        <span class="num">9</span><span class="name">Composing</span>
+        <span class="hint">Build your own bars</span><span class="best"></span></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Notes &amp; play</h2>
+    <div class="grid">
+      <a class="gcard" style="--c:#5cc9e8" href="note-catcher.html" data-key="note-catcher">
+        <span class="num">10</span><span class="name">Note Catcher</span>
+        <span class="hint">Catch the falling notes</span><span class="best"></span></a>
+      <a class="gcard" style="--c:#2fb8a6" href="read-the-note.html" data-key="read-the-note">
+        <span class="num">11</span><span class="name">Read the Note</span>
+        <span class="hint">Name the note on the staff</span><span class="best"></span></a>
+      <a class="gcard" style="--c:#ffc247" href="team-race.html" data-key="team-race">
+        <span class="num">12</span><span class="name">Team Race</span>
+        <span class="hint">Two teams, one board</span><span class="best"></span></a>
+    </div>
+  </div>
+
+  <p class="foot">For Foundation 1 to Year 6 · works on phone, tablet and projector · every game keeps your best score on this device</p>
+</div>
+<script>
+/* MG - shared sound + UI engine for the music games.
+   No speech, no samples: everything is synthesised with Web Audio. */
+(function () {
+  'use strict';
+  var MG = window.MG = {};
+  var ac = null, master = null, noiseBuf = null;
+
+  MG.ensure = function () {
+    if (!ac) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) { return null; }
+      try { ac = new C(); } catch (e) { ac = null; return null; }
+      master = ac.createGain();
+      master.gain.value = 0.85;
+      master.connect(ac.destination);
+      var n = Math.floor(ac.sampleRate * 1.2);
+      noiseBuf = ac.createBuffer(1, n, ac.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < n; i++) { d[i] = Math.random() * 2 - 1; }
+    }
+    if (ac.state === 'suspended') { ac.resume(); }
+    return ac;
+  };
+  MG.ctx = function () { return ac; };
+  MG.now = function () { return ac ? ac.currentTime : 0; };
+
+  function out(node, vol) {
+    var g = ac.createGain();
+    g.gain.value = vol == null ? 1 : vol;
+    node.connect(g);
+    g.connect(master);
+    return g;
+  }
+  function env(g, t, a, peak, d) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  }
+  function noise(t, dur) {
+    var s = ac.createBufferSource();
+    s.buffer = noiseBuf;
+    s.loop = true;
+    s.start(t);
+    s.stop(t + dur + 0.02);
+    return s;
+  }
+
+  /* ---------------- percussion ---------------- */
+  MG.kick = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(165, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+    env(g, t, 0.005, 0.9 * v, 0.28);
+    o.connect(g); out(g);
+    o.start(t); o.stop(t + 0.4);
+  };
+  MG.snare = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 0.7;
+    var g = ac.createGain(); env(g, t, 0.004, 0.5 * v, 0.16);
+    noise(t, 0.2).connect(bp); bp.connect(g); out(g);
+    var o = ac.createOscillator(), g2 = ac.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(190, t);
+    env(g2, t, 0.004, 0.28 * v, 0.1);
+    o.connect(g2); out(g2); o.start(t); o.stop(t + 0.16);
+  };
+  MG.hat = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7200;
+    var g = ac.createGain(); env(g, t, 0.002, 0.24 * v, 0.045);
+    noise(t, 0.07).connect(hp); hp.connect(g); out(g);
+  };
+  MG.clap = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1350; bp.Q.value = 1.2;
+    var g = ac.createGain(); g.gain.value = 0;
+    for (var i = 0; i < 3; i++) {
+      var tt = t + i * 0.012;
+      g.gain.setValueAtTime(0.0001, tt);
+      g.gain.exponentialRampToValueAtTime(0.42 * v, tt + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.028);
+    }
+    g.gain.setValueAtTime(0.0001, t + 0.036);
+    g.gain.exponentialRampToValueAtTime(0.22 * v, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+    noise(t, 0.2).connect(bp); bp.connect(g); out(g);
+  };
+  MG.tom = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.8, t);
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.09);
+    env(g, t, 0.005, 0.6 * v, 0.22);
+    o.connect(g); out(g); o.start(t); o.stop(t + 0.32);
+  };
+  MG.wood = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    [980, 1470].forEach(function (f) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.value = f;
+      env(g, t, 0.002, 0.11 * v, 0.055);
+      o.connect(g); out(g); o.start(t); o.stop(t + 0.1);
+    });
+  };
+  MG.shaker = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5200;
+    var g = ac.createGain(); env(g, t, 0.006, 0.2 * v, 0.09);
+    noise(t, 0.12).connect(hp); hp.connect(g); out(g);
+  };
+  MG.cymbal = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200;
+    var g = ac.createGain(); env(g, t, 0.004, 0.28 * v, 0.85);
+    noise(t, 0.9).connect(hp); hp.connect(g); out(g);
+  };
+
+  /* ---------------- pitched instruments ---------------- */
+  MG.piano = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 1.1; v = v == null ? 1 : v;
+    [[1, 0.55], [2, 0.22], [3, 0.1], [4.02, 0.05]].forEach(function (p) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * p[0];
+      var pk = p[1] * v;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(pk, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur * (1 / (0.7 + p[0] * 0.3)));
+      o.connect(g); out(g); o.start(t); o.stop(t + dur + 0.1);
+    });
+  };
+  MG.marimba = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    [[1, 0.5], [4, 0.18], [10, 0.05]].forEach(function (p) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * p[0];
+      env(g, t, 0.004, p[1] * v, 0.42 / p[0]);
+      o.connect(g); out(g); o.start(t); o.stop(t + 0.6);
+    });
+  };
+  MG.bell = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    [[1, 0.35], [2.76, 0.14], [5.4, 0.06]].forEach(function (p) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * p[0];
+      env(g, t, 0.006, p[1] * v, 1.1);
+      o.connect(g); out(g); o.start(t); o.stop(t + 1.3);
+    });
+  };
+  MG.oud = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), o2 = ac.createOscillator();
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 2.4; bp.Q.value = 2.2;
+    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(900, t + 0.35);
+    var g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 1.01, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
+    o2.type = 'triangle'; o2.frequency.value = f * 2;
+    env(g, t, 0.004, 0.34 * v, 0.85);
+    o.connect(lp); o2.connect(bp); lp.connect(g); bp.connect(g); out(g);
+    o.start(t); o2.start(t); o.stop(t + 1.0); o2.stop(t + 1.0);
+  };
+  MG.violin = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 0.7; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+    var lfo = ac.createOscillator(), lfoG = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 1.4;
+    lfo.frequency.value = 5.4; lfoG.gain.value = f * 0.008;
+    lfo.connect(lfoG); lfoG.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.3 * v, t + 0.09);
+    g.gain.setValueAtTime(0.3 * v, t + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); out(g);
+    o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  };
+  MG.flute = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 0.6; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    var lfo = ac.createOscillator(), lfoG = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.value = 3200;
+    lfo.frequency.value = 5; lfoG.gain.value = f * 0.006;
+    lfo.connect(lfoG); lfoG.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.32 * v, t + 0.07);
+    g.gain.setValueAtTime(0.32 * v, t + dur * 0.75);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var breath = noise(t, dur), bp = ac.createBiquadFilter(), bg = ac.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 1.5; bg.gain.value = 0.05 * v;
+    breath.connect(bp); bp.connect(bg); out(bg);
+    o.connect(lp); lp.connect(g); out(g);
+    o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  };
+  MG.tabla = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.9, t);
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+    env(g, t, 0.003, 0.55 * v, 0.3);
+    o.connect(g); out(g); o.start(t); o.stop(t + 0.4);
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 1.4;
+    var g2 = ac.createGain(); env(g2, t, 0.002, 0.16 * v, 0.03);
+    noise(t, 0.06).connect(bp); bp.connect(g2); out(g2);
+  };
+  MG.bass = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 0.5; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.value = 900;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.42 * v, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); out(g); o.start(t); o.stop(t + dur + 0.05);
+  };
+  MG.guitar = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(3400, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.5);
+    env(g, t, 0.005, 0.3 * v, 0.75);
+    o.connect(lp); lp.connect(g); out(g); o.start(t); o.stop(t + 0.9);
+  };
+
+  /* ---------------- sfx ---------------- */
+  MG.ok = function () {
+    if (!MG.ensure()) { return; }
     var t = ac.currentTime + 0.02;
     [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { MG.marimba(f, t + i * 0.075, 0.8); });
   };
