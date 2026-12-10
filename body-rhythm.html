@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe3c4">
+<title>Body Rhythm · Music Games</title>
+
+<style>
+:root{
+  --ink:#2b2440;
+  --coral:#ff6b5a;
+  --gold:#ffc247;
+  --teal:#2fb8a6;
+  --violet:#a98bf0;
+  --sky:#5cc9e8;
+  --lime:#8ed14b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;
+  background:radial-gradient(circle at 50% 0%,#fff6e6 0%,#ffe3c4 45%,#ffd0a8 100%);
+  color:var(--ink);
+  display:flex;justify-content:center;
+  padding:12px 12px 20px;
+  overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;
+}
+.wrap{width:100%;max-width:520px;display:flex;flex-direction:column;gap:9px;text-align:center}
+.wrap.wide{max-width:1100px}
+h1{font-size:clamp(22px,6.4vw,30px);margin:0;letter-spacing:.4px}
+.sub{margin:0;font-size:clamp(12px,3.6vw,15px);opacity:.75;line-height:1.35}
+.hud{display:flex;justify-content:center;gap:8px;font-size:13px;font-weight:bold;flex-wrap:wrap}
+.pill{background:#fff;border-radius:999px;padding:5px 13px;box-shadow:0 2px 0 rgba(43,36,64,.12)}
+.stage{position:relative;width:100%;border-radius:18px;
+  background:linear-gradient(#fffaf2,#ffe9d4);
+  box-shadow:inset 0 0 0 3px rgba(43,36,64,.07);overflow:hidden;touch-action:manipulation}
+.msg{min-height:2.7em;margin:1px 0 0;font-size:clamp(14px,4vw,17px);font-weight:bold;line-height:1.3;
+  display:flex;align-items:center;justify-content:center}
+.msg.good{color:#178a66}
+.msg.bad{color:#d0452f}
+button{font-family:inherit;font-size:clamp(17px,5vw,21px);font-weight:bold;color:#fff;
+  border:0;border-radius:16px;padding:15px 10px;background:var(--teal);
+  box-shadow:0 6px 0 #1f8d7f;cursor:pointer;
+  transition:transform .06s,box-shadow .06s;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 3px 0 #1f8d7f}
+button.coral{background:var(--coral);box-shadow:0 6px 0 #d0452f}
+button.coral:active{box-shadow:0 3px 0 #d0452f}
+button.gold{background:var(--gold);color:#5a3a00;box-shadow:0 6px 0 #d99a00}
+button.gold:active{box-shadow:0 3px 0 #d99a00}
+button.violet{background:var(--violet);box-shadow:0 6px 0 #7d5fd0}
+button.violet:active{box-shadow:0 3px 0 #7d5fd0}
+button:disabled{opacity:.4;box-shadow:none;transform:none}
+.foot{margin:2px 0 0;font-size:12px;opacity:.6}
+.foot a{color:inherit}
+.row{display:flex;gap:9px}
+.row>button{flex:1}
+
+/* cards used by most games */
+.card{background:#fff;border-radius:16px;box-shadow:0 4px 0 rgba(43,36,64,.14);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  cursor:pointer;transition:transform .08s,box-shadow .08s;border:3px solid transparent}
+.card:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(43,36,64,.14)}
+.card .ico{font-size:clamp(26px,8vw,38px);line-height:1.05}
+.card .lbl{font-size:clamp(11px,3.2vw,14px);font-weight:bold;opacity:.8}
+.card.lit{border-color:var(--gold);background:#fff8e2;transform:translateY(-4px);box-shadow:0 8px 0 rgba(43,36,64,.14)}
+.card.right{border-color:var(--teal);background:#e8fbf6}
+.card.wrong{border-color:var(--coral);background:#ffece9}
+
+@keyframes popIn{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:popIn .25s ease-out}
+@keyframes shakeX{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shakeX .35s}
+@keyframes glowPulse{0%{box-shadow:0 0 0 0 rgba(255,194,71,.9)}70%{box-shadow:0 0 0 16px rgba(255,194,71,0)}100%{box-shadow:0 0 0 0 rgba(255,194,71,0)}}
+.pulse{animation:glowPulse 1.4s ease-out infinite}
+
+/* confetti */
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:.95}
+@keyframes fall{to{transform:translateY(520px) rotate(540deg);opacity:.9}}
+
+/* piano keys */
+.keys{position:relative;display:flex;height:clamp(120px,34vw,180px);width:100%;padding:8px;gap:4px}
+.key{position:relative;flex:1;border-radius:0 0 12px 12px;background:linear-gradient(#fff,#f3ece2);
+  box-shadow:0 5px 0 #cfc3b2,inset 0 -8px 10px rgba(0,0,0,.05);border:0;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;
+  font-size:clamp(11px,3vw,14px);font-weight:bold;color:#9a8c78;cursor:pointer}
+.key:active,.key.lit{background:linear-gradient(#ffe9c9,#ffd79b);box-shadow:0 2px 0 #cfc3b2}
+.key.right{background:linear-gradient(#c9f3e6,#9fe6d2)}
+.key.wrong{background:linear-gradient(#ffd6cf,#ffb5a8)}
+
+/* inline svg icons */
+.ico-svg{width:1.5em;height:1.5em;display:block;flex:0 0 auto}
+
+</style>
+<style>
+  .stage{padding:10px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .pads{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+  .pad{position:relative;aspect-ratio:1.25/1;border-radius:20px;background:var(--c);
+    box-shadow:0 7px 0 rgba(0,0,0,.18),inset 0 -10px 18px rgba(0,0,0,.12),inset 0 8px 16px rgba(255,255,255,.35);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;
+    color:#fff;font-weight:bold;text-shadow:0 2px 3px rgba(0,0,0,.25);cursor:pointer;
+    transition:transform .07s,filter .07s,box-shadow .07s;filter:saturate(.88) brightness(.97)}
+  .pad .ico .ico-svg{width:clamp(44px,13vw,62px);height:clamp(44px,13vw,62px);color:#fff;opacity:.95}
+  .pad .nm{font-size:clamp(13px,3.8vw,17px);letter-spacing:.6px;text-transform:uppercase;opacity:.95}
+  .pad:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  .pad.lit{filter:saturate(1.3) brightness(1.25);transform:scale(1.03);box-shadow:0 7px 0 rgba(0,0,0,.18),0 0 0 6px rgba(255,255,255,.5)}
+  .pad.err{animation:shakeX .3s}
+  .status{font-size:clamp(13px,3.8vw,16px);font-weight:bold;min-height:1.2em;opacity:.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Body Rhythm</h1>
+  <p class="sub">Clap, snap, stomp, pat. Watch the order, then do it with your body.</p>
+  <div class="hud">
+    <span class="pill" id="len">Length 3</span>
+    <span class="pill" id="best">Best 0</span>
+  </div>
+  <div class="stage" id="stage">
+    <div class="pads" id="pads"></div>
+    <div class="status" id="status">Press Start</div>
+  </div>
+  <p class="msg" id="msg">Press Start, then copy the moves in order.</p>
+  <div class="row"><button id="mainBtn" type="button">Start</button></div>
+  <p class="foot"><a href="index.html">← All games</a></p>
+</div>
+
+<script>
+/* MG - shared sound + UI engine for the music games.
+   No speech, no samples: everything is synthesised with Web Audio. */
+(function () {
+  'use strict';
+  var MG = window.MG = {};
+  var ac = null, master = null, noiseBuf = null;
+
+  MG.ensure = function () {
+    if (!ac) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) { return null; }
+      try { ac = new C(); } catch (e) { ac = null; return null; }
+      master = ac.createGain();
+      master.gain.value = 0.85;
+      master.connect(ac.destination);
+      var n = Math.floor(ac.sampleRate * 1.2);
+      noiseBuf = ac.createBuffer(1, n, ac.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < n; i++) { d[i] = Math.random() * 2 - 1; }
+    }
+    if (ac.state === 'suspended') { ac.resume(); }
+    return ac;
+  };
+  MG.ctx = function () { return ac; };
+  MG.now = function () { return ac ? ac.currentTime : 0; };
+
+  function out(node, vol) {
+    var g = ac.createGain();
+    g.gain.value = vol == null ? 1 : vol;
+    node.connect(g);
+    g.connect(master);
+    return g;
+  }
+  function env(g, t, a, peak, d) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  }
+  function noise(t, dur) {
+    var s = ac.createBufferSource();
+    s.buffer = noiseBuf;
+    s.loop = true;
+    s.start(t);
+    s.stop(t + dur + 0.02);
+    return s;
+  }
+
+  /* ---------------- percussion ---------------- */
+  MG.kick = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(165, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+    env(g, t, 0.005, 0.9 * v, 0.28);
+    o.connect(g); out(g);
+    o.start(t); o.stop(t + 0.4);
+  };
+  MG.snare = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 0.7;
+    var g = ac.createGain(); env(g, t, 0.004, 0.5 * v, 0.16);
+    noise(t, 0.2).connect(bp); bp.connect(g); out(g);
+    var o = ac.createOscillator(), g2 = ac.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(190, t);
+    env(g2, t, 0.004, 0.28 * v, 0.1);
+    o.connect(g2); out(g2); o.start(t); o.stop(t + 0.16);
+  };
+  MG.hat = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7200;
+    var g = ac.createGain(); env(g, t, 0.002, 0.24 * v, 0.045);
+    noise(t, 0.07).connect(hp); hp.connect(g); out(g);
+  };
+  MG.clap = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1350; bp.Q.value = 1.2;
+    var g = ac.createGain(); g.gain.value = 0;
+    for (var i = 0; i < 3; i++) {
+      var tt = t + i * 0.012;
+      g.gain.setValueAtTime(0.0001, tt);
+      g.gain.exponentialRampToValueAtTime(0.42 * v, tt + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.028);
+    }
+    g.gain.setValueAtTime(0.0001, t + 0.036);
+    g.gain.exponentialRampToValueAtTime(0.22 * v, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+    noise(t, 0.2).connect(bp); bp.connect(g); out(g);
+  };
+  MG.tom = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.8, t);
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.09);
+    env(g, t, 0.005, 0.6 * v, 0.22);
+    o.connect(g); out(g); o.start(t); o.stop(t + 0.32);
+  };
+  MG.wood = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    [980, 1470].forEach(function (f) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.value = f;
+      env(g, t, 0.002, 0.11 * v, 0.055);
+      o.connect(g); out(g); o.start(t); o.stop(t + 0.1);
+    });
+  };
+  MG.shaker = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5200;
+    var g = ac.createGain(); env(g, t, 0.006, 0.2 * v, 0.09);
+    noise(t, 0.12).connect(hp); hp.connect(g); out(g);
+  };
+  MG.cymbal = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200;
+    var g = ac.createGain(); env(g, t, 0.004, 0.28 * v, 0.85);
+    noise(t, 0.9).connect(hp); hp.connect(g); out(g);
+  };
+
+  /* ---------------- pitched instruments ---------------- */
+  MG.piano = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 1.1; v = v == null ? 1 : v;
+    [[1, 0.55], [2, 0.22], [3, 0.1], [4.02, 0.05]].forEach(function (p) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * p[0];
+      var pk = p[1] * v;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(pk, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur * (1 / (0.7 + p[0] * 0.3)));
+      o.connect(g); out(g); o.start(t); o.stop(t + dur + 0.1);
+    });
+  };
+  MG.marimba = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    [[1, 0.5], [4, 0.18], [10, 0.05]].forEach(function (p) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * p[0];
+      env(g, t, 0.004, p[1] * v, 0.42 / p[0]);
+      o.connect(g); out(g); o.start(t); o.stop(t + 0.6);
+    });
+  };
+  MG.bell = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    [[1, 0.35], [2.76, 0.14], [5.4, 0.06]].forEach(function (p) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * p[0];
+      env(g, t, 0.006, p[1] * v, 1.1);
+      o.connect(g); out(g); o.start(t); o.stop(t + 1.3);
+    });
+  };
+  MG.oud = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), o2 = ac.createOscillator();
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 2.4; bp.Q.value = 2.2;
+    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(900, t + 0.35);
+    var g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 1.01, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
+    o2.type = 'triangle'; o2.frequency.value = f * 2;
+    env(g, t, 0.004, 0.34 * v, 0.85);
+    o.connect(lp); o2.connect(bp); lp.connect(g); bp.connect(g); out(g);
+    o.start(t); o2.start(t); o.stop(t + 1.0); o2.stop(t + 1.0);
+  };
+  MG.violin = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 0.7; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+    var lfo = ac.createOscillator(), lfoG = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 1.4;
+    lfo.frequency.value = 5.4; lfoG.gain.value = f * 0.008;
+    lfo.connect(lfoG); lfoG.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.3 * v, t + 0.09);
+    g.gain.setValueAtTime(0.3 * v, t + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); out(g);
+    o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  };
+  MG.flute = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 0.6; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    var lfo = ac.createOscillator(), lfoG = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.value = 3200;
+    lfo.frequency.value = 5; lfoG.gain.value = f * 0.006;
+    lfo.connect(lfoG); lfoG.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.32 * v, t + 0.07);
+    g.gain.setValueAtTime(0.32 * v, t + dur * 0.75);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var breath = noise(t, dur), bp = ac.createBiquadFilter(), bg = ac.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 1.5; bg.gain.value = 0.05 * v;
+    breath.connect(bp); bp.connect(bg); out(bg);
+    o.connect(lp); lp.connect(g); out(g);
+    o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  };
+  MG.tabla = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.9, t);
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+    env(g, t, 0.003, 0.55 * v, 0.3);
+    o.connect(g); out(g); o.start(t); o.stop(t + 0.4);
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 1.4;
+    var g2 = ac.createGain(); env(g2, t, 0.002, 0.16 * v, 0.03);
+    noise(t, 0.06).connect(bp); bp.connect(g2); out(g2);
+  };
+  MG.bass = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 0.5; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.value = 900;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.42 * v, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); out(g); o.start(t); o.stop(t + dur + 0.05);
+  };
+  MG.guitar = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(3400, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.5);
+    env(g, t, 0.005, 0.3 * v, 0.75);
+    o.connect(lp); lp.connect(g); out(g); o.start(t); o.stop(t + 0.9);
+  };
+
+  /* ---------------- sfx ---------------- */
+  MG.ok = function () {
+    if (!MG.ensure()) { return; }
+    var t = ac.currentTime + 0.02;
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { MG.marimba(f, t + i * 0.075, 0.8); });
+  };
+  MG.no = function () {
+    if (!MG.ensure()) { return; }
+    var t = ac.currentTime + 0.02;
+    MG.tom(150, t, 0.7); MG.tom(110, t + 0.15, 0.7);
+  };
+  MG.tap = function () { if (MG.ensure()) { MG.wood(ac.currentTime + 0.005, 0.7); } };
+  MG.sparkle = function () {
+    if (!MG.ensure()) { return; }
+    var t = ac.currentTime + 0.02;
+    [1046.5, 1318.5, 1568, 2093].forEach(function (f, i) { MG.bell(f, t + i * 0.06, 0.5); });
+  };
+  MG.levelUp = function () {
+    if (!MG.ensure()) { return; }
+    var t = ac.currentTime + 0.02;
+    MG.marimba(523.25, t, 0.8); MG.marimba(783.99, t + 0.12, 0.8); MG.marimba(1046.5, t + 0.24, 0.9);
+    MG.cymbal(t + 0.24, 0.5);
+  };
+
+  /* ---------------- timing helpers ---------------- */
+  MG.after = function (ms, fn) { return setTimeout(fn, ms); };
+  MG.rand = function (n) { return Math.floor(Math.random() * n); };
+  MG.pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  MG.shuffle = function (a) {
+    var r = a.slice();
+    for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; }
+    return r;
+  };
+
+  /* ---------------- ui helpers ---------------- */
+  MG.setMsg = function (el, text, cls) {
+    el.className = 'msg' + (cls ? ' ' + cls : '');
+    el.textContent = text;
+  };
+  MG.pop = function (el) {
+    if (!el) { return; }
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  };
+  MG.shake = function (el) {
+    if (!el) { return; }
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  };
+  MG.confetti = function (host) {
+    if (!host) { return; }
+    var box = document.createElement('div');
+    box.className = 'confetti';
+    var cols = ['#ff6b5a', '#ffc247', '#2fb8a6', '#5cc9e8', '#a98bf0', '#8ed14b'];
+    for (var i = 0; i < 34; i++) {
+      var s = document.createElement('i');
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.background = cols[i % cols.length];
+      s.style.animation = 'fall ' + (0.9 + Math.random() * 0.9) + 's ' + (Math.random() * 0.3) + 's linear forwards';
+      s.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+      box.appendChild(s);
+    }
+    host.appendChild(box);
+    setTimeout(function () { if (box.parentNode) { box.parentNode.removeChild(box); } }, 2400);
+  };
+
+  /* best score in localStorage, per game key */
+  MG.best = function (key, val) {
+    var k = 'mg-best-' + key;
+    try {
+      if (val == null) { return parseInt(localStorage.getItem(k) || '0', 10) || 0; }
+      if (val > (parseInt(localStorage.getItem(k) || '0', 10) || 0)) {
+        localStorage.setItem(k, String(val));
+        return true;
+      }
+    } catch (e) { return 0; }
+    return false;
+  };
+
+  /* ---------------- icons (inline svg, no emoji fonts needed) ---------------- */
+  MG.ICONS = {
+    piano: '<rect x="4" y="16" width="56" height="32" rx="6" stroke="currentColor" stroke-width="4"/>' +
+      '<path d="M18 18v28M28 18v28M38 18v28M48 18v28" stroke="currentColor" stroke-width="2"/>' +
+      '<path d="M12 18h7v15h-7zM22 18h7v15h-7zM41 18h7v15h-7zM51 18h7v15h-7z" fill="currentColor"/>',
+    oud: '<ellipse cx="30" cy="40" rx="17" ry="16" fill="currentColor"/>' +
+      '<path d="M30 24V12" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M24 10l12-4 2 7-12 4z" fill="currentColor"/>' +
+      '<circle cx="30" cy="40" r="5" fill="#fff" opacity=".85"/>' +
+      '<path d="M20 52h20" stroke="#fff" stroke-width="2.5" opacity=".55"/>',
+    violin: '<ellipse cx="32" cy="43" rx="15" ry="13" fill="currentColor"/>' +
+      '<ellipse cx="32" cy="27" rx="11" ry="10" fill="currentColor"/>' +
+      '<path d="M32 18V8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="6" r="5" fill="currentColor"/>' +
+      '<path d="M6 56L58 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/>' +
+      '<path d="M27 52h10" stroke="#fff" stroke-width="2.5" opacity=".5"/>',
+    tabla: '<path d="M4 26h20l-3 24H8z" fill="currentColor"/>' +
+      '<ellipse cx="14" cy="26" rx="10" ry="4.5" fill="#fff" opacity=".55"/>' +
+      '<path d="M34 20h24l-3 30H38z" fill="currentColor"/>' +
+      '<ellipse cx="46" cy="20" rx="12" ry="5" fill="#fff" opacity=".55"/>',
+    clap: '<rect x="4" y="24" width="24" height="30" rx="11" fill="currentColor" transform="rotate(-14 16 39)"/>' +
+      '<rect x="36" y="24" width="24" height="30" rx="11" fill="currentColor" transform="rotate(14 48 39)"/>' +
+      '<path d="M32 16v-6M22 18l-5-6M42 18l5-6" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>',
+    snap: '<path d="M16 50c0-7 5-12 12-12h8c7 0 12 5 12 12v4H16z" fill="currentColor"/>' +
+      '<path d="M24 40V22M32 40V16M40 40V22" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<path d="M52 10l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="currentColor"/>',
+    stomp: '<path d="M18 6h16v22c0 2 2 4 4 5l10 5c4 2 6 5 6 9v7H18z" fill="currentColor"/>' +
+      '<path d="M18 50h36" stroke="#fff" stroke-width="3" opacity=".5"/>',
+    pat: '<path d="M18 30c0-3 2-5 5-5h4V14c0-3 2-5 5-5s5 2 5 5v11h2V12c0-3 2-5 5-5s5 2 5 5v32c0 9-7 16-16 16h-4c-9 0-16-7-16-16z" fill="currentColor"/>' +
+      '<path d="M8 56h48" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"/>',
+    drum: '<ellipse cx="32" cy="18" rx="23" ry="8" fill="currentColor" opacity=".5"/>' +
+      '<path d="M9 18v22c0 5 10 9 23 9s23-4 23-9V18" fill="currentColor"/>' +
+      '<ellipse cx="32" cy="18" rx="23" ry="8" fill="currentColor" opacity=".28"/>'
+  };
+  MG.icon = function (name) {
+    var p = MG.ICONS[name];
+    if (!p) { return ''; }
+    return '<svg class="ico-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + p + '</svg>';
+  };
+
+  /* note names */
+  MG.NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  MG.freq = function (midi) { return 440 * Math.pow(2, (midi - 69) / 12); };
+  MG.name = function (midi) { return MG.NOTE[midi % 12] + (Math.floor(midi / 12) - 1); };
+
+  /* unlock audio on the first gesture anywhere */
+  function unlock() { MG.ensure(); }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, unlock, { passive: true });
+  });
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var padsEl = document.getElementById('pads');
+  var statusEl = document.getElementById('status');
+  var msgEl = document.getElementById('msg');
+  var lenEl = document.getElementById('len');
+  var bestEl = document.getElementById('best');
+  var mainBtn = document.getElementById('mainBtn');
+  var stage = document.getElementById('stage');
+
+  var PADS = [
+    { n: 'clap', ico: 'clap', c: '#ff6b5a' },
+    { n: 'snap', ico: 'snap', c: '#ffc247' },
+    { n: 'stomp', ico: 'stomp', c: '#a98bf0' },
+    { n: 'pat', ico: 'pat', c: '#2fb8a6' }
+  ];
+  var seq = [], inputIdx = 0, phase = 'idle', token = 0, timers = [];
+
+  function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  function buildPads() {
+    PADS.forEach(function (p, i) {
+      var d = document.createElement('div');
+      d.className = 'pad';
+      d.style.setProperty('--c', p.c);
+      d.setAttribute('data-i', i);
+      d.innerHTML = '<span class="ico">' + MG.icon(p.ico) + '</span><span class="nm">' + p.n + '</span>';
+      d.addEventListener('click', function () { tapPad(i); });
+      padsEl.appendChild(d);
+    });
+  }
+
+  function sound(i, vol) {
+    if (!MG.ensure()) { return; }
+    var t = MG.now() + 0.01;
+    if (i === 0) { MG.clap(t, vol == null ? 1 : vol); }
+    else if (i === 1) { MG.wood(t, vol == null ? 0.9 : vol); }
+    else if (i === 2) { MG.kick(t, vol == null ? 1 : vol); }
+    else { MG.tom(150, t, vol == null ? 1 : vol); }
+  }
+
+  function flash(i, ms) {
+    var el = padsEl.children[i];
+    if (!el) { return; }
+    el.classList.add('lit');
+    setTimeout(function () { el.classList.remove('lit'); }, ms || 220);
+  }
+
+  function updateHud() {
+    lenEl.textContent = 'Length ' + seq.length;
+    var b = MG.best('body-rhythm');
+    bestEl.textContent = b ? 'Best ' + b : 'Best —';
+  }
+
+  function newSequence(n) {
+    seq = [];
+    for (var i = 0; i < n; i++) { seq.push(MG.rand(PADS.length)); }
+  }
+
+  function playSequence() {
+    clearTimers();
+    phase = 'play';
+    var my = ++token;
+    var on = 400, gap = 160;
+    statusEl.textContent = 'Watch…';
+    MG.setMsg(msgEl, 'Watch the moves.', '');
+    var i = 0;
+    function step() {
+      if (my !== token) { return; }
+      if (i >= seq.length) {
+        phase = 'input'; inputIdx = 0;
+        statusEl.textContent = 'Your turn';
+        MG.setMsg(msgEl, 'Now do it: same order.', '');
+        return;
+      }
+      var k = seq[i];
+      flash(k, on);
+      sound(k);
+      i++;
+      later(on + gap, step);
+    }
+    later(450, step);
+  }
+
+  function tapPad(i) {
+    if (phase === 'play' || phase === 'idle' || phase === 'over') { return; }
+    sound(i);
+    flash(i, 200);
+    if (phase !== 'input') { return; }
+    if (seq[inputIdx] === i) {
+      inputIdx++;
+      if (inputIdx >= seq.length) {
+        phase = 'between';
+        var grew = seq.length + 1;
+        if (grew > MG.best('body-rhythm')) { MG.best('body-rhythm', grew); }
+        updateHud();
+        MG.ok();
+        MG.confetti(stage);
+        statusEl.textContent = 'Correct!';
+        MG.setMsg(msgEl, 'Correct! One more move.', 'good');
+        later(1000, function () {
+          seq.push(MG.rand(PADS.length));
+          updateHud();
+          playSequence();
+        });
+      }
+    } else {
+      phase = 'over';
+      MG.no();
+      MG.shake(stage);
+      padsEl.children[i].classList.add('err');
+      setTimeout(function () { padsEl.children[i].classList.remove('err'); }, 400);
+      statusEl.textContent = 'Almost';
+      MG.setMsg(msgEl, 'Not that one. Watch the order again.', 'bad');
+      var my = ++token;
+      var j = 0;
+      function replay() {
+        if (my !== token) { return; }
+        if (j >= seq.length) {
+          later(300, function () {
+            if (my !== token) { return; }
+            newSequence(3);
+            updateHud();
+            playSequence();
+          });
+          return;
+        }
+        flash(seq[j], 380);
+        sound(seq[j], 0.8);
+        j++;
+        later(520, replay);
+      }
+      later(600, replay);
+    }
+  }
+
+  function start() {
+    MG.ensure();
+    clearTimers();
+    token++;
+    newSequence(3);
+    updateHud();
+    mainBtn.textContent = 'Restart';
+    playSequence();
+  }
+
+  mainBtn.addEventListener('click', start);
+  window.addEventListener('keydown', function (e) {
+    var k = ['1', '2', '3', '4'].indexOf(e.key);
+    if (k >= 0) { tapPad(k); }
+  });
+
+  buildPads();
+  newSequence(3);
+  updateHud();
+})();
+</script>
+</body>
+</html>
