@@ -106,6 +106,7 @@ button:disabled{opacity:.4;box-shadow:none;transform:none}
 .mgx-chip .mgx-ico{display:inline-flex;align-items:center}
 .mgx-chip .mgx-ico svg{width:14px;height:14px;display:block}
 .mgx-chip.who{background:#fff3d8}
+.mgx-chip.switch{background:#5546b8;color:#fff;box-shadow:0 2px 0 #3d3289}
 .mgx-chip.best{background:#e8fbf6;color:#178a66}
 .mgx-chip.go{background:var(--teal,#2fb8a6);color:#fff;box-shadow:0 2px 0 #1f8d7f}
 .mgx-chip.set{padding:7px 10px}
@@ -895,11 +896,13 @@ html.mgx-big .mgx-bar{font-size:14px}
     bar.innerHTML =
       '<button class="mgx-chip who" id="mgxWho" type="button">' + icon('who') +
         '<span class="mgx-name" id="mgxWhoName">Your name</span></button>' +
+      '<button class="mgx-chip switch" id="mgxSwitchPlayer" type="button">Switch player</button>' +
       '<span class="mgx-chip best" id="mgxBest">' + icon('best') + '<span id="mgxBestN">Best 0</span></span>' +
       '<button class="mgx-chip go" id="mgxStudioBtn" type="button">' + icon('rhythm') + 'Rhythm</button>' +
       '<button class="mgx-chip set" id="mgxSetBtn" type="button" aria-label="Settings">' + icon('set') + '</button>';
     wrap.insertBefore(bar, wrap.firstChild);
     $('mgxWho').addEventListener('click', openName);
+    $('mgxSwitchPlayer').addEventListener('click', function () { openName(true); });
     $('mgxStudioBtn').addEventListener('click', openStudio);
     $('mgxSetBtn').addEventListener('click', openSettings);
     renderBar();
@@ -931,7 +934,7 @@ html.mgx-big .mgx-bar{font-size:14px}
     return { host: host, close: close };
   }
 
-  function openName() {
+  function openName(switchPlayer) {
     var s = sheet('Who is playing?',
       '<p class="mgx-lab">Type your name. It stays on this device and your best scores are kept for it.</p>' +
       '<div class="mgx-inrow"><input id="mgxNameIn" maxlength="24" autocomplete="off" placeholder="Your name">' +
@@ -939,7 +942,7 @@ html.mgx-big .mgx-bar{font-size:14px}
       '<p class="mgx-hint">A teacher can type the class name on the projector instead.</p>',
       function (host, close) {
         var inp = host.querySelector('#mgxNameIn');
-        inp.value = MGX.name();
+        inp.value = switchPlayer ? '' : MGX.name();
         setTimeout(function () { inp.focus(); }, 60);
         function go() { MGX.setName(inp.value); close(); }
         host.querySelector('#mgxNameGo').addEventListener('click', go);
