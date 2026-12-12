@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe3c4">
+<meta name="description" content="Sixty seconds of music facts. Tap true or false as fast as you can.">
+<title>True or False Sprint · Music games with Mr Ahmed Wagdy</title>
+<link rel="icon" type="image/png" href="aw-logo.png">
+<link rel="apple-touch-icon" href="aw-icon.png">
+<style>
+:root{
+  --ink:#2b2440;
+  --coral:#ff6b5a;
+  --gold:#ffc247;
+  --teal:#2fb8a6;
+  --violet:#a98bf0;
+  --sky:#5cc9e8;
+  --lime:#8ed14b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;
+  background:radial-gradient(circle at 50% 0%,#fff6e6 0%,#ffe3c4 45%,#ffd0a8 100%);
+  color:var(--ink);
+  display:flex;justify-content:center;
+  padding:12px 12px 20px;
+  overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;
+}
+.wrap{width:100%;max-width:520px;display:flex;flex-direction:column;gap:9px;text-align:center}
+.wrap.wide{max-width:1100px}
+h1{font-size:clamp(22px,6.4vw,30px);margin:0;letter-spacing:.4px}
+.sub{margin:0;font-size:clamp(12px,3.6vw,15px);opacity:.75;line-height:1.35}
+.hud{display:flex;justify-content:center;gap:8px;font-size:13px;font-weight:bold;flex-wrap:wrap}
+.pill{background:#fff;border-radius:999px;padding:5px 13px;box-shadow:0 2px 0 rgba(43,36,64,.12)}
+.stage{position:relative;width:100%;border-radius:18px;
+  background:linear-gradient(#fffaf2,#ffe9d4);
+  box-shadow:inset 0 0 0 3px rgba(43,36,64,.07);overflow:hidden;touch-action:manipulation}
+.msg{min-height:2.7em;margin:1px 0 0;font-size:clamp(14px,4vw,17px);font-weight:bold;line-height:1.3;
+  display:flex;align-items:center;justify-content:center}
+.msg.good{color:#178a66}
+.msg.bad{color:#d0452f}
+button{font-family:inherit;font-size:clamp(17px,5vw,21px);font-weight:bold;color:#fff;
+  border:0;border-radius:16px;padding:15px 10px;background:var(--teal);
+  box-shadow:0 6px 0 #1f8d7f;cursor:pointer;
+  transition:transform .06s,box-shadow .06s;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 3px 0 #1f8d7f}
+button.coral{background:var(--coral);box-shadow:0 6px 0 #d0452f}
+button.coral:active{box-shadow:0 3px 0 #d0452f}
+button.gold{background:var(--gold);color:#5a3a00;box-shadow:0 6px 0 #d99a00}
+button.gold:active{box-shadow:0 3px 0 #d99a00}
+button.violet{background:var(--violet);box-shadow:0 6px 0 #7d5fd0}
+button.violet:active{box-shadow:0 3px 0 #7d5fd0}
+button:disabled{opacity:.4;box-shadow:none;transform:none}
+.foot{margin:2px 0 0;font-size:12px;opacity:.6}
+.foot a{color:inherit}
+.row{display:flex;gap:9px}
+.row>button{flex:1}
+
+/* cards used by most games */
+.card{background:#fff;border-radius:16px;box-shadow:0 4px 0 rgba(43,36,64,.14);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  cursor:pointer;transition:transform .08s,box-shadow .08s;border:3px solid transparent}
+.card:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(43,36,64,.14)}
+.card .ico{font-size:clamp(26px,8vw,38px);line-height:1.05}
+.card .lbl{font-size:clamp(11px,3.2vw,14px);font-weight:bold;opacity:.8}
+.card.lit{border-color:var(--gold);background:#fff8e2;transform:translateY(-4px);box-shadow:0 8px 0 rgba(43,36,64,.14)}
+.card.right{border-color:var(--teal);background:#e8fbf6}
+.card.wrong{border-color:var(--coral);background:#ffece9}
+
+@keyframes popIn{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:popIn .25s ease-out}
+@keyframes shakeX{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shakeX .35s}
+@keyframes glowPulse{0%{box-shadow:0 0 0 0 rgba(255,194,71,.9)}70%{box-shadow:0 0 0 16px rgba(255,194,71,0)}100%{box-shadow:0 0 0 0 rgba(255,194,71,0)}}
+.pulse{animation:glowPulse 1.4s ease-out infinite}
+
+/* confetti */
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:.95}
+@keyframes fall{to{transform:translateY(520px) rotate(540deg);opacity:.9}}
+
+/* piano keys */
+.keys{position:relative;display:flex;height:clamp(120px,34vw,180px);width:100%;padding:8px;gap:4px}
+.key{position:relative;flex:1;border-radius:0 0 12px 12px;background:linear-gradient(#fff,#f3ece2);
+  box-shadow:0 5px 0 #cfc3b2,inset 0 -8px 10px rgba(0,0,0,.05);border:0;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;
+  font-size:clamp(11px,3vw,14px);font-weight:bold;color:#9a8c78;cursor:pointer}
+.key:active,.key.lit{background:linear-gradient(#ffe9c9,#ffd79b);box-shadow:0 2px 0 #cfc3b2}
+.key.right{background:linear-gradient(#c9f3e6,#9fe6d2)}
+.key.wrong{background:linear-gradient(#ffd6cf,#ffb5a8)}
+
+/* inline svg icons */
+.ico-svg{width:1.5em;height:1.5em;display:block;flex:0 0 auto}
+
+
+</style>
+<style>
+/* MGX - shared student layer: name, score/best, rhythm studio, settings */
+.mgx-bar{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;
+  font-size:12.5px;font-weight:bold;line-height:1}
+.mgx-chip{background:#fff;border:0;border-radius:999px;padding:7px 12px;
+  box-shadow:0 2px 0 rgba(43,36,64,.12);font:inherit;color:inherit;cursor:pointer;
+  display:inline-flex;gap:5px;align-items:center;max-width:70vw;overflow:hidden}
+.mgx-chip:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(43,36,64,.12)}
+.mgx-chip .mgx-ico{display:inline-flex;align-items:center}
+.mgx-chip .mgx-ico svg{width:14px;height:14px;display:block}
+.mgx-chip.who{background:#fff3d8}
+.mgx-chip.switch{background:#5546b8;color:#fff;box-shadow:0 2px 0 #3d3289}
+.mgx-chip.best{background:#e8fbf6;color:#178a66}
+.mgx-chip.go{background:var(--teal,#2fb8a6);color:#fff;box-shadow:0 2px 0 #1f8d7f}
+.mgx-chip.set{padding:7px 10px}
+.mgx-name{max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.mgx-sheet{position:fixed;inset:0;background:rgba(24,17,40,.48);z-index:900;
+  display:flex;align-items:flex-end;justify-content:center;padding:8px;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.mgx-sheet.hide{display:none}
+.mgx-inner{background:#fffaf2;border-radius:20px;padding:12px 12px 14px;width:100%;max-width:540px;
+  max-height:90vh;overflow:auto;text-align:left;box-shadow:0 -8px 30px rgba(20,10,40,.3);
+  display:flex;flex-direction:column;gap:9px}
+.mgx-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mgx-head h2{margin:0;font-size:17px;letter-spacing:.3px}
+.mgx-x{border:0;background:#fff;border-radius:999px;width:32px;height:32px;font-size:17px;
+  font-weight:bold;cursor:pointer;color:inherit;box-shadow:0 2px 0 rgba(43,36,64,.14)}
+.mgx-lab{font-size:12px;font-weight:bold;opacity:.65;margin:0}
+.mgx-inrow{display:flex;gap:8px}
+.mgx-inrow input{flex:1;font:inherit;font-size:17px;font-weight:bold;color:inherit;
+  border:3px solid #efe2cd;border-radius:14px;padding:10px 12px;background:#fff;min-width:0}
+.mgx-inrow input:focus{outline:0;border-color:var(--teal,#2fb8a6)}
+.mgx-save{font:inherit;font-size:16px;font-weight:bold;color:#fff;border:0;border-radius:14px;
+  padding:10px 16px;background:var(--teal,#2fb8a6);box-shadow:0 4px 0 #1f8d7f;cursor:pointer}
+.mgx-save:active{transform:translateY(2px);box-shadow:0 2px 0 #1f8d7f}
+
+/* rhythm studio */
+.mgx-pal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mgx-pal button{font:inherit;font-size:12px;font-weight:bold;color:inherit;background:#fff;box-shadow:none;
+  border:3px solid #efe2cd;border-radius:13px;padding:7px 2px 5px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:1px}
+.mgx-pal button.on{border-color:var(--coral,#ff6b5a);background:#fff1ec;box-shadow:0 3px 0 var(--coral,#ff6b5a)}
+.mgx-pal .g{font-size:17px;line-height:1}
+.mgx-pal .s{font-size:10.5px;opacity:.7}
+.mgx-grid{display:flex;flex-direction:column;gap:6px}
+.mgx-row{display:flex;gap:6px;align-items:center}
+.mgx-bnum{flex:0 0 16px;font-size:11px;font-weight:bold;opacity:.45;text-align:center}
+.mgx-cells{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mgx-cell{font:inherit;color:inherit;background:#fff;box-shadow:none;border:3px solid #efe2cd;border-radius:12px;
+  min-height:46px;cursor:pointer;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:0;padding:2px}
+.mgx-cell .g{font-size:16px;line-height:1.05}
+.mgx-cell .s{font-size:9.5px;font-weight:bold;opacity:.65;white-space:nowrap}
+.mgx-cell.empty{background:#fffdf8;border-style:dashed}
+.mgx-cell.empty .g{opacity:.35;font-size:15px}
+.mgx-cell.on{border-color:var(--coral,#ff6b5a);background:#ffe9e3;transform:scale(1.04)}
+.mgx-beats{display:flex;gap:5px;justify-content:center;margin-top:-2px}
+.mgx-beats i{width:8px;height:8px;border-radius:50%;background:#e3d6c1;transition:background .08s}
+.mgx-beats i.on{background:var(--coral,#ff6b5a);transform:scale(1.25)}
+.mgx-namebar{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:20px}
+.mgx-namebar span{font-size:12px;font-weight:bold;background:#fff;border-radius:8px;padding:3px 7px;
+  box-shadow:0 2px 0 rgba(43,36,64,.1)}
+.mgx-namebar span.on{background:var(--gold,#ffc247);color:#5a3a00}
+.mgx-ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mgx-ctrl button{font:inherit;font-size:14px;font-weight:bold;color:#fff;border:0;border-radius:12px;
+  padding:10px 14px;background:var(--coral,#ff6b5a);box-shadow:0 4px 0 #d0452f;cursor:pointer}
+.mgx-ctrl button.alt{background:#fff;color:inherit;box-shadow:0 3px 0 rgba(43,36,64,.16);padding:9px 12px}
+.mgx-ctrl button.on{background:var(--teal,#2fb8a6);box-shadow:0 4px 0 #1f8d7f}
+.mgx-ctrl button:active{transform:translateY(2px)}
+.mgx-tempo{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:bold;opacity:.8}
+.mgx-tempo input{width:86px;accent-color:var(--coral,#ff6b5a)}
+.mgx-vol{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:bold}
+.mgx-vol input{flex:1;accent-color:var(--teal,#2fb8a6)}
+.mgx-hint{font-size:11.5px;line-height:1.35;opacity:.62;margin:0}
+@media (min-width:700px){ .mgx-bar{font-size:13px} .mgx-inner{max-width:600px} }
+
+/* projector / TV: opt-in bigger page, set from Settings */
+html.mgx-big .wrap{zoom:1.35}
+html.mgx-big .mgx-bar{font-size:14px}
+@media (min-width:1100px){ html.mgx-big .wrap{zoom:1.6} }
+
+
+</style>
+<style>
+
+/* AW brand strip + page chrome shared by the new game pages */
+.brand{display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:clamp(10.5px,3vw,12.5px);font-weight:bold;letter-spacing:.35px;
+  color:#7a5a3c;line-height:1.2;text-align:left}
+.brand img{height:clamp(26px,7.6vw,32px);width:auto;border-radius:0;display:block;
+  box-shadow:none;flex:0 0 auto}
+.brand b{display:block;font-size:clamp(11px,3.2vw,13px);color:#2b2440;letter-spacing:.2px}
+.brand span{opacity:.8}
+.lvrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.lvrow button{font:inherit;font-size:clamp(10.5px,3vw,13px);font-weight:bold;color:var(--ink);
+  background:#fff;border:3px solid transparent;border-radius:12px;padding:7px 9px;cursor:pointer;
+  box-shadow:0 3px 0 rgba(43,36,64,.14)}
+.lvrow button.on{border-color:var(--coral);background:#fff1ec;box-shadow:0 3px 0 var(--coral)}
+.lvrow button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(43,36,64,.14)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.chips span{font-size:clamp(11px,3.1vw,13px);font-weight:bold;background:#fff;border-radius:9px;
+  padding:4px 9px;box-shadow:0 2px 0 rgba(43,36,64,.1)}
+.chips span.done{background:#c9f3e6;color:#0f6b4f;text-decoration:line-through;opacity:.85}
+.tiny{font-size:11.5px;line-height:1.35;opacity:.6;margin:0}
+/* keep the student bar on one tidy row on phones */
+.mgx-bar{gap:4px;font-size:11px}
+.mgx-chip{padding:5px 9px;gap:3px}
+.mgx-chip.who .mgx-name{max-width:24vw}
+.mgx-chip .mgx-ico svg{width:12px;height:12px}
+.mgx-chip.set{padding:5px 7px}
+@media (max-width:430px){ .mgx-bar{font-size:10.5px} .mgx-chip{padding:5px 7px} }
+
+</style>
+<style>
+
+.stage{padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;min-height:clamp(140px,38vw,200px)}
+.stmt{font-size:clamp(17px,5vw,23px);font-weight:bold;line-height:1.25;text-align:center}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.tf button{font:inherit;font-size:clamp(18px,5.4vw,23px);font-weight:bold;padding:20px 6px;border:0;border-radius:16px;color:#fff;cursor:pointer}
+.tf button:active{transform:translateY(3px)}
+.tf #trueBtn{background:var(--teal);box-shadow:0 6px 0 #1f8d7f}
+.tf #falseBtn{background:var(--coral);box-shadow:0 6px 0 #d0452f}
+.tf button:disabled{opacity:.45}
+.bar{width:100%;height:9px;border-radius:999px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(43,36,64,.08)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2fb8a6,#8ed14b);width:100%;transition:width .3s linear}
+.clock{font-size:clamp(12.5px,3.6vw,15px);font-weight:bold;opacity:.7}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand"><img src="aw-logo.png" alt="AW logo"><div><b>Music games with Mr Ahmed Wagdy</b><span>AW Music</span></div></div>
+<h1>True or False Sprint</h1>
+<div class="hud">
+  <span class="pill" id="score">Score 0</span>
+  <span class="pill" id="streak">Streak 0</span>
+</div>
+<div class="bar"><i id="barFill"></i></div>
+<div class="stage">
+  <div class="clock" id="clock">60 seconds</div>
+  <div class="stmt" id="stmt">Press Start. True or false?</div>
+</div>
+<p class="msg" id="msg">Tap TRUE or FALSE as fast as you can.</p>
+<div class="tf">
+  <button id="trueBtn" type="button" disabled>TRUE</button>
+  <button id="falseBtn" type="button" disabled>FALSE</button>
+</div>
+<div class="row">
+  <button id="startBtn" class="violet" type="button">Start</button>
+</div>
+<p class="foot"><a href="index.html">← All games</a> · Music games with Mr Ahmed Wagdy</p>
+</div>
+<script>
+/* MG - shared sound + UI engine for the music games.
+   No speech, no samples: everything is synthesised with Web Audio. */
+(function () {
+  'use strict';
+  var MG = window.MG = {};
+  var ac = null, master = null, noiseBuf = null;
+
+  MG.ensure = function () {
+    if (!ac) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) { return null; }
+      try { ac = new C(); } catch (e) { ac = null; return null; }
+      master = ac.createGain();
+      master.gain.value = 0.85;
+      master.connect(ac.destination);
+      var n = Math.floor(ac.sampleRate * 1.2);
+      noiseBuf = ac.createBuffer(1, n, ac.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < n; i++) { d[i] = Math.random() * 2 - 1; }
+    }
+    if (ac.state === 'suspended') { ac.resume(); }
+    return ac;
+  };
+  MG.ctx = function () { return ac; };
+  MG.now = function () { return ac ? ac.currentTime : 0; };
+
+  function out(node, vol) {
+    var g = ac.createGain();
+    g.gain.value = vol == null ? 1 : vol;
+    node.connect(g);
+    g.connect(master);
+    return g;
+  }
+  function env(g, t, a, peak, d) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  }
+  function noise(t, dur) {
+    var s = ac.createBufferSource();
+    s.buffer = noiseBuf;
+    s.loop = true;
+    s.start(t);
+    s.stop(t + dur + 0.02);
+    return s;
+  }
+
+  /* ---------------- percussion ---------------- */
+  MG.kick = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(165, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+    env(g, t, 0.005, 0.9 * v, 0.28);
+    o.connect(g); out(g);
+    o.start(t); o.stop(t + 0.4);
+  };
+  MG.snare = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 0.7;
+    var g = ac.createGain(); env(g, t, 0.004, 0.5 * v, 0.16);
+    noise(t, 0.2).connect(bp); bp.connect(g); out(g);
+    var o = ac.createOscillator(), g2 = ac.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(190, t);
+    env(g2, t, 0.004, 0.28 * v, 0.1);
+    o.connect(g2); out(g2); o.start(t); o.stop(t + 0.16);
+  };
+  MG.hat = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7200;
+    var g = ac.createGain(); env(g, t, 0.002, 0.24 * v, 0.045);
+    noise(t, 0.07).connect(hp); hp.connect(g); out(g);
+  };
+  MG.clap = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1350; bp.Q.value = 1.2;
+    var g = ac.createGain(); g.gain.value = 0;
+    for (var i = 0; i < 3; i++) {
+      var tt = t + i * 0.012;
+      g.gain.setValueAtTime(0.0001, tt);
+      g.gain.exponentialRampToValueAtTime(0.42 * v, tt + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.028);
+    }
+    g.gain.setValueAtTime(0.0001, t + 0.036);
+    g.gain.exponentialRampToValueAtTime(0.22 * v, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+    noise(t, 0.2).connect(bp); bp.connect(g); out(g);
+  };
+  MG.tom = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.8, t);
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.09);
+    env(g, t, 0.005, 0.6 * v, 0.22);
+    o.connect(g); out(g); o.start(t); o.stop(t + 0.32);
+  };
+  MG.wood = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    [980, 1470].forEach(function (f) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.value = f;
+      env(g, t, 0.002, 0.11 * v, 0.055);
+      o.connect(g); out(g); o.start(t); o.stop(t + 0.1);
+    });
+  };
+  MG.shaker = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5200;
+    var g = ac.createGain(); env(g, t, 0.006, 0.2 * v, 0.09);
+    noise(t, 0.12).connect(hp); hp.connect(g); out(g);
+  };
+  MG.cymbal = function (t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200;
+    var g = ac.createGain(); env(g, t, 0.004, 0.28 * v, 0.85);
+    noise(t, 0.9).connect(hp); hp.connect(g); out(g);
+  };
+
+  /* ---------------- pitched instruments ---------------- */
+  MG.piano = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 1.1; v = v == null ? 1 : v;
+    [[1, 0.55], [2, 0.22], [3, 0.1], [4.02, 0.05]].forEach(function (p) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * p[0];
+      var pk = p[1] * v;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(pk, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur * (1 / (0.7 + p[0] * 0.3)));
+      o.connect(g); out(g); o.start(t); o.stop(t + dur + 0.1);
+    });
+  };
+  MG.marimba = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    [[1, 0.5], [4, 0.18], [10, 0.05]].forEach(function (p) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * p[0];
+      env(g, t, 0.004, p[1] * v, 0.42 / p[0]);
+      o.connect(g); out(g); o.start(t); o.stop(t + 0.6);
+    });
+  };
+  MG.bell = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    [[1, 0.35], [2.76, 0.14], [5.4, 0.06]].forEach(function (p) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * p[0];
+      env(g, t, 0.006, p[1] * v, 1.1);
+      o.connect(g); out(g); o.start(t); o.stop(t + 1.3);
+    });
+  };
+  MG.oud = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), o2 = ac.createOscillator();
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 2.4; bp.Q.value = 2.2;
+    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(900, t + 0.35);
+    var g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 1.01, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
+    o2.type = 'triangle'; o2.frequency.value = f * 2;
+    env(g, t, 0.004, 0.34 * v, 0.85);
+    o.connect(lp); o2.connect(bp); lp.connect(g); bp.connect(g); out(g);
+    o.start(t); o2.start(t); o.stop(t + 1.0); o2.stop(t + 1.0);
+  };
+  MG.violin = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 0.7; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+    var lfo = ac.createOscillator(), lfoG = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 1.4;
+    lfo.frequency.value = 5.4; lfoG.gain.value = f * 0.008;
+    lfo.connect(lfoG); lfoG.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.3 * v, t + 0.09);
+    g.gain.setValueAtTime(0.3 * v, t + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); out(g);
+    o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  };
+  MG.flute = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 0.6; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    var lfo = ac.createOscillator(), lfoG = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.value = 3200;
+    lfo.frequency.value = 5; lfoG.gain.value = f * 0.006;
+    lfo.connect(lfoG); lfoG.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.32 * v, t + 0.07);
+    g.gain.setValueAtTime(0.32 * v, t + dur * 0.75);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var breath = noise(t, dur), bp = ac.createBiquadFilter(), bg = ac.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 1.5; bg.gain.value = 0.05 * v;
+    breath.connect(bp); bp.connect(bg); out(bg);
+    o.connect(lp); lp.connect(g); out(g);
+    o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  };
+  MG.tabla = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.9, t);
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+    env(g, t, 0.003, 0.55 * v, 0.3);
+    o.connect(g); out(g); o.start(t); o.stop(t + 0.4);
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 1.4;
+    var g2 = ac.createGain(); env(g2, t, 0.002, 0.16 * v, 0.03);
+    noise(t, 0.06).connect(bp); bp.connect(g2); out(g2);
+  };
+  MG.bass = function (f, t, dur, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; dur = dur || 0.5; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.value = 900;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.42 * v, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); out(g); o.start(t); o.stop(t + dur + 0.05);
+  };
+  MG.guitar = function (f, t, v) {
+    if (!ac) { return; }
+    t = t == null ? ac.currentTime : t; v = v == null ? 1 : v;
+    var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(3400, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.5);
+    env(g, t, 0.005, 0.3 * v, 0.75);
+    o.connect(lp); lp.connect(g); out(g); o.start(t); o.stop(t + 0.9);
+  };
+
+  /* ---------------- sfx ---------------- */
+  MG.ok = function () {
+    if (!MG.ensure()) { return; }
+    var t = ac.currentTime + 0.02;
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { MG.marimba(f, t + i * 0.075, 0.8); });
+  };
+  MG.no = function () {
+    if (!MG.ensure()) { return; }
+    var t = ac.currentTime + 0.02;
+    MG.tom(150, t, 0.7); MG.tom(110, t + 0.15, 0.7);
+  };
+  MG.tap = function () { if (MG.ensure()) { MG.wood(ac.currentTime + 0.005, 0.7); } };
+  MG.sparkle = function () {
+    if (!MG.ensure()) { return; }
+    var t = ac.currentTime + 0.02;
+    [1046.5, 1318.5, 1568, 2093].forEach(function (f, i) { MG.bell(f, t + i * 0.06, 0.5); });
+  };
+  MG.levelUp = function () {
+    if (!MG.ensure()) { return; }
+    var t = ac.currentTime + 0.02;
+    MG.marimba(523.25, t, 0.8); MG.marimba(783.99, t + 0.12, 0.8); MG.marimba(1046.5, t + 0.24, 0.9);
+    MG.cymbal(t + 0.24, 0.5);
+  };
+
+  /* ---------------- timing helpers ---------------- */
+  MG.after = function (ms, fn) { return setTimeout(fn, ms); };
+  MG.rand = function (n) { return Math.floor(Math.random() * n); };
+  MG.pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  MG.shuffle = function (a) {
+    var r = a.slice();
+    for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; }
+    return r;
+  };
+
+  /* ---------------- ui helpers ---------------- */
+  MG.setMsg = function (el, text, cls) {
+    el.className = 'msg' + (cls ? ' ' + cls : '');
+    el.textContent = text;
+  };
+  MG.pop = function (el) {
+    if (!el) { return; }
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  };
+  MG.shake = function (el) {
+    if (!el) { return; }
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  };
+  MG.confetti = function (host) {
+    if (!host) { return; }
+    var box = document.createElement('div');
+    box.className = 'confetti';
+    var cols = ['#ff6b5a', '#ffc247', '#2fb8a6', '#5cc9e8', '#a98bf0', '#8ed14b'];
+    for (var i = 0; i < 34; i++) {
+      var s = document.createElement('i');
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.background = cols[i % cols.length];
+      s.style.animation = 'fall ' + (0.9 + Math.random() * 0.9) + 's ' + (Math.random() * 0.3) + 's linear forwards';
+      s.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+      box.appendChild(s);
+    }
+    host.appendChild(box);
+    setTimeout(function () { if (box.parentNode) { box.parentNode.removeChild(box); } }, 2400);
+  };
+
+  /* best score in localStorage, per game key */
+  MG.best = function (key, val) {
+    var k = 'mg-best-' + key;
+    try {
+      if (val == null) { return parseInt(localStorage.getItem(k) || '0', 10) || 0; }
+      if (val > (parseInt(localStorage.getItem(k) || '0', 10) || 0)) {
+        localStorage.setItem(k, String(val));
+        return true;
+      }
+    } catch (e) { return 0; }
+    return false;
+  };
+
+  /* ---------------- icons (inline svg, no emoji fonts needed) ---------------- */
+  MG.ICONS = {
+    piano: '<rect x="4" y="16" width="56" height="32" rx="6" stroke="currentColor" stroke-width="4"/>' +
+      '<path d="M18 18v28M28 18v28M38 18v28M48 18v28" stroke="currentColor" stroke-width="2"/>' +
+      '<path d="M12 18h7v15h-7zM22 18h7v15h-7zM41 18h7v15h-7zM51 18h7v15h-7z" fill="currentColor"/>',
+    oud: '<ellipse cx="30" cy="40" rx="17" ry="16" fill="currentColor"/>' +
+      '<path d="M30 24V12" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M24 10l12-4 2 7-12 4z" fill="currentColor"/>' +
+      '<circle cx="30" cy="40" r="5" fill="#fff" opacity=".85"/>' +
+      '<path d="M20 52h20" stroke="#fff" stroke-width="2.5" opacity=".55"/>',
+    violin: '<ellipse cx="32" cy="43" rx="15" ry="13" fill="currentColor"/>' +
+      '<ellipse cx="32" cy="27" rx="11" ry="10" fill="currentColor"/>' +
+      '<path d="M32 18V8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="6" r="5" fill="currentColor"/>' +
+      '<path d="M6 56L58 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/>' +
+      '<path d="M27 52h10" stroke="#fff" stroke-width="2.5" opacity=".5"/>',
+    tabla: '<path d="M4 26h20l-3 24H8z" fill="currentColor"/>' +
+      '<ellipse cx="14" cy="26" rx="10" ry="4.5" fill="#fff" opacity=".55"/>' +
+      '<path d="M34 20h24l-3 30H38z" fill="currentColor"/>' +
+      '<ellipse cx="46" cy="20" rx="12" ry="5" fill="#fff" opacity=".55"/>',
+    clap: '<rect x="4" y="24" width="24" height="30" rx="11" fill="currentColor" transform="rotate(-14 16 39)"/>' +
+      '<rect x="36" y="24" width="24" height="30" rx="11" fill="currentColor" transform="rotate(14 48 39)"/>' +
+      '<path d="M32 16v-6M22 18l-5-6M42 18l5-6" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>',
+    snap: '<path d="M16 50c0-7 5-12 12-12h8c7 0 12 5 12 12v4H16z" fill="currentColor"/>' +
+      '<path d="M24 40V22M32 40V16M40 40V22" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<path d="M52 10l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="currentColor"/>',
+    stomp: '<path d="M18 6h16v22c0 2 2 4 4 5l10 5c4 2 6 5 6 9v7H18z" fill="currentColor"/>' +
+      '<path d="M18 50h36" stroke="#fff" stroke-width="3" opacity=".5"/>',
+    pat: '<path d="M18 30c0-3 2-5 5-5h4V14c0-3 2-5 5-5s5 2 5 5v11h2V12c0-3 2-5 5-5s5 2 5 5v32c0 9-7 16-16 16h-4c-9 0-16-7-16-16z" fill="currentColor"/>' +
+      '<path d="M8 56h48" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"/>',
+    drum: '<ellipse cx="32" cy="18" rx="23" ry="8" fill="currentColor" opacity=".5"/>' +
+      '<path d="M9 18v22c0 5 10 9 23 9s23-4 23-9V18" fill="currentColor"/>' +
+      '<ellipse cx="32" cy="18" rx="23" ry="8" fill="currentColor" opacity=".28"/>'
+  };
+  MG.icon = function (name) {
+    var p = MG.ICONS[name];
+    if (!p) { return ''; }
+    return '<svg class="ico-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + p + '</svg>';
+  };
+
+  /* note names */
+  MG.NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  MG.freq = function (midi) { return 440 * Math.pow(2, (midi - 69) / 12); };
+  MG.name = function (midi) { return MG.NOTE[midi % 12] + (Math.floor(midi / 12) - 1); };
+
+  /* unlock audio on the first gesture anywhere */
+  function unlock() { MG.ensure(); }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, unlock, { passive: true });
+  });
+})();
+
+
+</script>
+<script>
+
+(function () {
+  'use strict';
+  var FACTS = [
+    ['A piano has 88 keys.', true],
+    ['A violin has six strings.', false],
+    ['The flute is a woodwind instrument.', true],
+    ['A trumpet is made of wood.', false],
+    ['A quarter note lasts one beat.', true],
+    ['A drum is a percussion instrument.', true],
+    ['You blow into a violin to make a sound.', false],
+    ['A rest means silence.', true],
+    ['Forte means soft.', false],
+    ['Piano (the dynamic) means soft.', true],
+    ['A choir is a group of singers.', true],
+    ['A scale goes up and down in steps.', true],
+    ['A sharp makes a note lower.', false],
+    ['A flat makes a note lower.', true],
+    ['The oud is a string instrument.', true],
+    ['A saxophone belongs to the brass family.', false],
+    ['A conductor keeps the orchestra together.', true],
+    ['A half note lasts two beats.', true],
+    ['You can play a drum with your hands.', true],
+    ['A tuba is a very small instrument.', false],
+    ['An octave has eight notes.', true],
+    ['A melody is the tune you sing.', true],
+    ['A metronome keeps a steady beat.', true],
+    ['A guitar is played with a bow.', false],
+    ['A bass drum makes a low sound.', true],
+    ['The piano is a percussion instrument.', true]
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var stmtEl = $('stmt'), msgEl = $('msg'), scoreEl = $('score'), streakEl = $('streak'),
+      barEl = $('barFill'), clockEl = $('clock'), trueBtn = $('trueBtn'),
+      falseBtn = $('falseBtn'), startBtn = $('startBtn');
+  var deck = [], i = 0, score = 0, streak = 0, left = 60, timer = null, running = false, lock = false;
+
+  function nextStatement() {
+    if (i >= deck.length) { deck = MG.shuffle(FACTS); i = 0; }
+    var f = deck[i++];
+    stmtEl.textContent = f[0];
+    stmtEl.__answer = f[1];
+  }
+
+  function tick() {
+    left--;
+    clockEl.textContent = left + ' seconds';
+    barEl.style.width = Math.max(0, (left / 60) * 100) + '%';
+    if (left <= 0) { end(); }
+  }
+
+  function start() {
+    MG.ensure();
+    running = true;
+    lock = false;
+    left = 60;
+    score = 0;
+    streak = 0;
+    scoreEl.textContent = 'Score 0';
+    streakEl.textContent = 'Streak 0';
+    clockEl.textContent = '60 seconds';
+    barEl.style.width = '100%';
+    deck = MG.shuffle(FACTS);
+    i = 0;
+    nextStatement();
+    trueBtn.disabled = false;
+    falseBtn.disabled = false;
+    startBtn.style.display = 'none';
+    MG.setMsg(msgEl, 'Go!');
+    clearInterval(timer);
+    timer = setInterval(tick, 1000);
+  }
+
+  function answer(said) {
+    if (!running || lock) { return; }
+    MG.ensure();
+    var right = (said === stmtEl.__answer);
+    if (right) {
+      score++;
+      streak++;
+      scoreEl.textContent = 'Score ' + score;
+      streakEl.textContent = 'Streak ' + streak;
+      MG.tap();
+      nextStatement();
+    } else {
+      streak = 0;
+      streakEl.textContent = 'Streak 0';
+      MG.no();
+      lock = true;
+      stmtEl.textContent = 'It is ' + (stmtEl.__answer ? 'TRUE' : 'FALSE') + '. Next one…';
+      setTimeout(function () {
+        lock = false;
+        nextStatement();
+      }, 800);
+    }
+  }
+
+  function end() {
+    running = false;
+    clearInterval(timer);
+    trueBtn.disabled = true;
+    falseBtn.disabled = true;
+    startBtn.style.display = '';
+    startBtn.textContent = 'Play again';
+    clockEl.textContent = 'Time!';
+    stmtEl.textContent = 'You scored ' + score + '.';
+    barEl.style.width = '0%';
+    MG.levelUp();
+    MG.confetti(document.querySelector('.stage'));
+    MG.setMsg(msgEl, 'Score ' + score + ' in 60 seconds.', 'good');
+  }
+
+  trueBtn.addEventListener('click', function () { answer(true); });
+  falseBtn.addEventListener('click', function () { answer(false); });
+  startBtn.addEventListener('click', start);
+})();
+
+</script>
+<script>window.MGXCFG={"key": "true-or-false", "stat": "#score"};</script>
+<script>
+/* MGX - shared student layer for the Music Games collection.
+   Adds: student name (saved on this device), score + best score, a rhythm
+   studio the student can build/loop in any game, and a volume setting. */
+(function () {
+  'use strict';
+  if (window.MGX) { return; }
+  var MGX = window.MGX = {};
+  var CFG = window.MGXCFG || {};
+  var KEY = CFG.key || (location.pathname.split('/').pop().replace(/\.html$/, '') || 'home');
+  var LS_NAME = 'mgx-name', LS_VOL = 'mgx-vol', LS_PAT = 'mgx-pattern', LS_TEMPO = 'mgx-tempo', LS_BIG = 'mgx-big';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  /* ---------------- student name ---------------- */
+  MGX.name = function () { return (lsGet(LS_NAME) || '').replace(/^\s+|\s+$/g, ''); };
+  MGX.setName = function (n) {
+    n = (n || '').replace(/^\s+|\s+$/g, '').slice(0, 24);
+    lsSet(LS_NAME, n);
+    renderBar();
+    document.dispatchEvent(new CustomEvent('mgx-name', { detail: n }));
+  };
+
+  /* ---------------- best score (per game, per student) ---------------- */
+  function bestKey() { return 'mgx-best-' + KEY + '-' + (MGX.name().toLowerCase() || 'guest'); }
+  MGX.bestGet = function () { return parseInt(lsGet(bestKey()) || '0', 10) || 0; };
+  MGX.bestOf = function (k) {
+    var n = MGX.name().toLowerCase() || 'guest';
+    var v = parseInt(lsGet('mgx-best-' + k + '-' + n) || '0', 10) || 0;
+    if (!v && window.MG && MG.best) { v = MG.best(k); }
+    return v;
+  };
+  MGX.bestSet = function (v) {
+    v = parseInt(v, 10) || 0;
+    if (v > MGX.bestGet()) {
+      lsSet(bestKey(), String(v));
+      if (window.MG && MG.best) { MG.best(KEY, v); }
+      renderBar();
+      return true;
+    }
+    return false;
+  };
+
+  /* ---------------- volume (patch the audio destination once) ---------------- */
+  function installVolume() {
+    var B = window.BaseAudioContext || window.AudioContext || window.webkitAudioContext;
+    if (!B || !B.prototype) { return; }
+    var d = Object.getOwnPropertyDescriptor(B.prototype, 'destination');
+    if (!d || !d.get) { return; }
+    Object.defineProperty(B.prototype, 'destination', {
+      configurable: true,
+      get: function () {
+        if (!this.__mgxOut) {
+          var real = d.get.call(this);
+          var g = this.createGain();
+          g.gain.value = vol();
+          g.connect(real);
+          this.__mgxOut = g;
+        }
+        return this.__mgxOut;
+      }
+    });
+    MGX._volReady = true;
+  }
+  function vol() { var v = parseInt(lsGet(LS_VOL) || '85', 10); return isNaN(v) ? 0.85 : v / 100; }
+  MGX.setVolume = function (pct) {
+    pct = Math.max(0, Math.min(100, parseInt(pct, 10) || 0));
+    lsSet(LS_VOL, String(pct));
+    var ac = window.MG && MG.ctx && MG.ctx();
+    if (ac && ac.__mgxOut) { ac.__mgxOut.gain.value = pct / 100; }
+    else { installVolume(); }
+  };
+
+  /* ---------------- the top bar ---------------- */
+  var bar = null;
+  var SVGS = {
+    who: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>',
+    best: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v5a5 5 0 0 1-10 0V3z"/><path d="M5 4H3v2a3 3 0 0 0 3 3h1V4zM19 4h2v2a3 3 0 0 1-3 3h-1V4z"/><rect x="10.4" y="12.6" width="3.2" height="4" rx="1"/><rect x="7" y="18" width="10" height="2.6" rx="1.2"/></svg>',
+    rhythm: '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="7" rx="8" ry="3.2" opacity=".5"/><path d="M4 7v8c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V7c0 1.8-3.6 3.2-8 3.2S4 8.8 4 7z"/></svg>',
+    set: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm9.2 4.6.1-1.1-.1-1.1-2-.5a7 7 0 0 0-.6-1.4l1-1.8-1.6-1.6-1.8 1a7 7 0 0 0-1.4-.6l-.5-2h-2.2l-.5 2c-.5.1-1 .3-1.4.6l-1.8-1-1.6 1.6 1 1.8c-.3.4-.5.9-.6 1.4l-2 .5v2.2l2 .5c.1.5.3 1 .6 1.4l-1 1.8 1.6 1.6 1.8-1c.4.3.9.5 1.4.6l.5 2h2.2l.5-2c.5-.1 1-.3 1.4-.6l1.8 1 1.6-1.6-1-1.8c.3-.4.5-.9.6-1.4l2-.5z"/></svg>'
+  };
+  function icon(k) { return '<span class="mgx-ico">' + (SVGS[k] || '') + '</span>'; }
+  function buildBar() {
+    var wrap = document.querySelector('.wrap') || document.body;
+    bar = document.createElement('div');
+    bar.className = 'mgx-bar';
+    bar.innerHTML =
+      '<button class="mgx-chip who" id="mgxWho" type="button">' + icon('who') +
+        '<span class="mgx-name" id="mgxWhoName">Your name</span></button>' +
+      '<button class="mgx-chip switch" id="mgxSwitchPlayer" type="button">Switch player</button>' +
+      '<span class="mgx-chip best" id="mgxBest">' + icon('best') + '<span id="mgxBestN">Best 0</span></span>' +
+      '<button class="mgx-chip go" id="mgxStudioBtn" type="button">' + icon('rhythm') + 'Rhythm</button>' +
+      '<button class="mgx-chip set" id="mgxSetBtn" type="button" aria-label="Settings">' + icon('set') + '</button>';
+    wrap.insertBefore(bar, wrap.firstChild);
+    $('mgxWho').addEventListener('click', openName);
+    $('mgxSwitchPlayer').addEventListener('click', function () { openName(true); });
+    $('mgxStudioBtn').addEventListener('click', openStudio);
+    $('mgxSetBtn').addEventListener('click', openSettings);
+    renderBar();
+  }
+  function renderBar() {
+    if (!bar) { return; }
+    var n = MGX.name();
+    $('mgxWhoName').textContent = n || 'Your name';
+    $('mgxWho').title = n ? 'Change name' : 'Type your name';
+    var b = MGX.bestGet();
+    $('mgxBestN').textContent = 'Best ' + b;
+    $('mgxBest').style.display = b > 0 ? '' : 'none';
+    var nm = document.querySelector('.mgx-namebar');
+    if (nm) { paintName(nm); }
+  }
+
+  /* ---------------- sheets ---------------- */
+  function sheet(title, bodyHTML, onOpen) {
+    var host = document.createElement('div');
+    host.className = 'mgx-sheet hide';
+    host.innerHTML = '<div class="mgx-inner"><div class="mgx-head"><h2>' + title +
+      '</h2><button class="mgx-x" type="button" aria-label="Close">✕</button></div>' + bodyHTML + '</div>';
+    document.body.appendChild(host);
+    function close() { host.classList.add('hide'); setTimeout(function () { if (host.parentNode) { host.parentNode.removeChild(host); } }, 30); if (host.__onClose) { host.__onClose(); } }
+    host.addEventListener('click', function (e) { if (e.target === host) { close(); } });
+    host.querySelector('.mgx-x').addEventListener('click', close);
+    host.classList.remove('hide');
+    if (onOpen) { onOpen(host, close); }
+    return { host: host, close: close };
+  }
+
+  function openName(switchPlayer) {
+    var s = sheet('Who is playing?',
+      '<p class="mgx-lab">Type your name. It stays on this device and your best scores are kept for it.</p>' +
+      '<div class="mgx-inrow"><input id="mgxNameIn" maxlength="24" autocomplete="off" placeholder="Your name">' +
+      '<button class="mgx-save" id="mgxNameGo" type="button">Save</button></div>' +
+      '<p class="mgx-hint">A teacher can type the class name on the projector instead.</p>',
+      function (host, close) {
+        var inp = host.querySelector('#mgxNameIn');
+        inp.value = switchPlayer ? '' : MGX.name();
+        setTimeout(function () { inp.focus(); }, 60);
+        function go() { MGX.setName(inp.value); close(); }
+        host.querySelector('#mgxNameGo').addEventListener('click', go);
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { go(); } });
+      });
+    return s;
+  }
+
+  function bigOn() { return lsGet(LS_BIG) === '1'; }
+  MGX.setBig = function (on) {
+    lsSet(LS_BIG, on ? '1' : '0');
+    document.documentElement.classList.toggle('mgx-big', !!on);
+  };
+
+  function openSettings() {
+    sheet('Settings',
+      '<p class="mgx-lab">Volume</p><div class="mgx-vol"><span>Quiet</span><input id="mgxVol" type="range" min="0" max="100" value="' + (vol() * 100) + '" aria-label="Volume"><span>Loud</span></div>' +
+      '<p class="mgx-lab">Projector</p><div class="mgx-ctrl"><button id="mgxBig" class="' + (bigOn() ? 'on' : 'alt') + '" type="button">' +
+        (bigOn() ? 'Big screen: on' : 'Big screen: off') + '</button></div>' +
+      '<p class="mgx-hint">Big screen makes everything on the page larger for a projector or a TV. It stays on for this device.</p>' +
+      '<p class="mgx-hint">Sound is made live by the browser: no music files, so it works offline. If you hear nothing, tap the screen once first.</p>',
+      function (host) {
+        var v = host.querySelector('#mgxVol');
+        v.addEventListener('input', function () { MGX.setVolume(v.value); });
+        v.addEventListener('change', function () { MGX.setVolume(v.value); });
+        var b = host.querySelector('#mgxBig');
+        b.addEventListener('click', function () {
+          var on = !bigOn();
+          MGX.setBig(on);
+          b.className = on ? 'on' : 'alt';
+          b.textContent = on ? 'Big screen: on' : 'Big screen: off';
+        });
+      });
+  }
+
+  /* ---------------- rhythm studio ---------------- */
+  var PATS = {
+    ta: { g: '♩', s: 'ta', hits: [0] },
+    titi: { g: '♫', s: 'ti-ti', hits: [0, 0.5] },
+    tafatefe: { g: '♬', s: 'ta-fa-te-fe', hits: [0, 0.25, 0.5, 0.75] },
+    rest: { g: '·', s: 'rest', hits: [] }
+  };
+  var studio = { bars: [], tool: 'ta', playing: false, loop: false, timer: null, beat: 0, chantIdx: -1 };
+
+  function loadPattern() {
+    var raw = lsGet(LS_PAT);
+    if (raw) {
+      try {
+        var a = JSON.parse(raw);
+        if (a && a.length) { studio.bars = a.slice(0, 4); return; }
+      } catch (e) {}
+    }
+    studio.bars = [[null, null, null, null], [null, null, null, null]];
+  }
+  function savePattern() { lsSet(LS_PAT, JSON.stringify(studio.bars)); }
+
+  function syllables(name) {
+    var out = [], s = (name || '').toLowerCase().replace(/[^a-z\u0600-\u06FF' -]/g, ' ');
+    s.split(/[\s'-]+/).forEach(function (word) {
+      if (!word) { return; }
+      var parts = word.match(/[^aeiouy\u0627\u0648\u064a]+[aeiouy\u0627\u0648\u064a]*|[aeiouy\u0627\u0648\u064a]+/g);
+      if (!parts) { parts = [word]; }
+      parts.forEach(function (p) { if (p) { out.push(p); } });
+    });
+    return out.length ? out : [];
+  }
+  MGX.syllables = syllables;
+
+  function paintName(host) {
+    var syl = syllables(MGX.name());
+    host.innerHTML = '';
+    if (!syl.length) {
+      host.innerHTML = '<span>Type your name to chant it</span>';
+      return;
+    }
+    syl.slice(0, 8).forEach(function (s, i) {
+      var el = document.createElement('span');
+      el.textContent = s;
+      el.setAttribute('data-i', i);
+      host.appendChild(el);
+    });
+  }
+
+  function openStudio() {
+    loadPattern();
+    var s = sheet('Rhythm Studio',
+      '<p class="mgx-lab">Build a beat, then loop it and chant along.</p>' +
+      '<div class="mgx-pal" id="mgxPal"></div>' +
+      '<div class="mgx-grid" id="mgxGrid"></div>' +
+      '<div class="mgx-beats" id="mgxBeats"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="mgx-namebar" id="mgxNameBar"></div>' +
+      '<div class="mgx-ctrl">' +
+        '<button id="mgxPlay" type="button">▶ Play</button>' +
+        '<button id="mgxLoop" class="alt" type="button">⟳ Loop</button>' +
+        '<button id="mgxMine" class="alt" type="button">My name</button>' +
+        '<button id="mgxClear" class="alt" type="button">Clear</button>' +
+        '<button id="mgxAddBar" class="alt" type="button">+ Bar</button>' +
+      '</div>' +
+      '<div class="mgx-tempo"><span>Slow</span><input id="mgxTempo" type="range" min="60" max="150" value="' +
+        (parseInt(lsGet(LS_TEMPO) || '90', 10) || 90) + '"><span>Fast</span></div>' +
+      '<p class="mgx-hint">Tap a rhythm, then tap the boxes. Tap a filled box to clear it. “My name” drops your name into the beat.</p>',
+      function (host, close) {
+        var palEl = host.querySelector('#mgxPal');
+        var gridEl = host.querySelector('#mgxGrid');
+        var nameEl = host.querySelector('#mgxNameBar');
+        var beatsEl = host.querySelector('#mgxBeats');
+        studio.ui = { palEl: palEl, gridEl: gridEl, nameEl: nameEl, beatsEl: beatsEl };
+        host.__onClose = function () { stopStudio(); };
+
+        Object.keys(PATS).forEach(function (k) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.innerHTML = '<span class="g">' + PATS[k].g + '</span><span class="s">' + PATS[k].s + '</span>';
+          b.setAttribute('aria-label', PATS[k].s);
+          if (k === studio.tool) { b.className = 'on'; }
+          b.addEventListener('click', function () {
+            studio.tool = k;
+            Array.prototype.forEach.call(palEl.children, function (c) { c.className = ''; });
+            b.className = 'on';
+          });
+          palEl.appendChild(b);
+        });
+
+        renderGrid();
+        paintName(nameEl);
+
+        host.querySelector('#mgxPlay').addEventListener('click', function () { playStudio(false); });
+        host.querySelector('#mgxLoop').addEventListener('click', function () {
+          if (studio.loop) { stopStudio(); return; }
+          playStudio(true);
+        });
+        host.querySelector('#mgxMine').addEventListener('click', function () {
+          if (!MGX.name()) { openName(); return; }
+          nameToBars();
+          renderGrid(); savePattern();
+        });
+        host.querySelector('#mgxClear').addEventListener('click', function () {
+          stopStudio();
+          studio.bars = [[null, null, null, null], [null, null, null, null]];
+          renderGrid(); savePattern();
+        });
+        host.querySelector('#mgxAddBar').addEventListener('click', function () {
+          if (studio.bars.length >= 4) { return; }
+          studio.bars.push([null, null, null, null]);
+          renderGrid(); savePattern();
+        });
+        var t = host.querySelector('#mgxTempo');
+        t.addEventListener('input', function () { lsSet(LS_TEMPO, t.value); });
+      });
+  }
+
+  function renderGrid() {
+    var u = studio.ui;
+    if (!u || !u.gridEl) { return; }
+    u.gridEl.innerHTML = '';
+    studio.bars.forEach(function (row, bi) {
+      var r = document.createElement('div');
+      r.className = 'mgx-row';
+      r.innerHTML = '<span class="mgx-bnum">' + (bi + 1) + '</span>';
+      var cells = document.createElement('div');
+      cells.className = 'mgx-cells';
+      row.forEach(function (v, ci) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mgx-cell' + (v ? '' : ' empty');
+        b.setAttribute('data-b', bi);
+        b.setAttribute('data-c', ci);
+        b.innerHTML = v ? '<span class="g">' + PATS[v].g + '</span><span class="s">' + PATS[v].s + '</span>'
+          : '<span class="g">+</span>';
+        b.addEventListener('click', function () {
+          var cur = studio.bars[bi][ci];
+          if (cur === studio.tool) { studio.bars[bi][ci] = null; }
+          else { studio.bars[bi][ci] = studio.tool; hitStudio(PATS[studio.tool], 0); }
+          renderGrid(); savePattern();
+        });
+        cells.appendChild(b);
+      });
+      r.appendChild(cells);
+      u.gridEl.appendChild(r);
+    });
+  }
+
+  function nameToBars() {
+    var syl = syllables(MGX.name());
+    if (!syl.length) { return; }
+    var n = syl.length, cells = [];
+    if (n <= 8) {
+      var pairs = Math.floor(n / 2), single = n % 2;
+      for (var i = 0; i < pairs; i++) { cells.push('titi'); }
+      if (single) { cells.push('ta'); }
+      while (cells.length < 4) { cells.push(null); }
+      studio.bars = [cells.slice(0, 4)];
+      if (cells.length > 4) { studio.bars.push(cells.slice(4, 8)); }
+    } else {
+      var groups = Math.ceil(n / 4);
+      for (var j = 0; j < groups; j++) { cells.push('tafatefe'); }
+      while (cells.length < 4) { cells.push(null); }
+      studio.bars = [cells.slice(0, 4)];
+    }
+    studio.chant = syl.slice(0, 16);
+  }
+
+  /* ---------------- studio playback ---------------- */
+  function hitStudio(p, when) {
+    if (!window.MG) { return; }
+    MG.ensure();
+    var t = MG.now() + (when || 0) + 0.02;
+    var sound = (p.s === 'ta') ? 'kick' : 'tom';
+    p.hits.forEach(function (h, i) {
+      var tt = t + h * 0.5;
+      if (sound === 'kick') { MG.kick(tt, 0.95); }
+      else { MG.tom(190, tt, 0.75); }
+      if (i === 0 && p.s === 'ta') { MG.hat(tt + 0.02, 0.3); }
+    });
+  }
+
+  function bpm() {
+    var el = studio.ui && studio.ui.tempoEl;
+    var v = el ? parseInt(el.value, 10) : parseInt(lsGet(LS_TEMPO) || '90', 10);
+    return v || 90;
+  }
+
+  function playStudio(loop) {
+    if (!window.MG) { return; }
+    stopStudio();
+    studio.loop = loop;
+    studio.playing = true;
+    var lp = document.querySelector('#mgxLoop');
+    if (lp) { lp.className = loop ? 'on' : 'alt'; lp.textContent = loop ? '■ Stop' : '⟳ Loop'; }
+    var beatMs = 60000 / bpm();
+    var total = studio.bars.length * 4 * beatMs;
+
+    function cycle() {
+      if (!studio.playing) { return; }
+      var t0 = 0;
+      studio.bars.forEach(function (row, bi) {
+        row.forEach(function (v, ci) {
+          if (!v) { return; }
+          var at = ((bi * 4 + ci) * beatMs) / 1000;
+          hitStudio(PATS[v], t0 + at);
+        });
+      });
+      paintBeatRun(beatMs, total);
+      if (loop) { studio.timer = setTimeout(cycle, total - 60); }
+      else { studio.timer = setTimeout(stopStudio, total + 120); }
+    }
+    cycle();
+  }
+
+  function paintBeatRun(beatMs, total) {
+    var u = studio.ui;
+    if (!u) { return; }
+    var dots = u.beatsEl ? u.beatsEl.children : [];
+    var spans = u.nameEl ? u.nameEl.children : [];
+    var beats = studio.bars.length * 4;
+    var chant = studio.chant && studio.chant.length ? studio.chant : syllables(MGX.name());
+    for (var i = 0; i < beats; i++) {
+      (function (i) {
+        setTimeout(function () {
+          if (!studio.playing) { return; }
+          for (var d = 0; d < dots.length; d++) { dots[d].className = (d === i % 4) ? 'on' : ''; }
+          if (spans.length && chant.length) {
+            var idx = i % chant.length;
+            for (var s = 0; s < spans.length; s++) { spans[s].className = (s === idx) ? 'on' : ''; }
+          }
+        }, i * beatMs);
+      })(i);
+    }
+    setTimeout(function () {
+      for (var d = 0; d < dots.length; d++) { dots[d].className = ''; }
+      for (var s = 0; s < spans.length; s++) { spans[s].className = ''; }
+    }, total);
+  }
+
+  function stopStudio() {
+    studio.playing = false;
+    if (studio.timer) { clearTimeout(studio.timer); studio.timer = null; }
+    var lp = document.querySelector('#mgxLoop');
+    if (lp) { lp.className = 'alt'; lp.textContent = '⟳ Loop'; }
+    var u = studio.ui;
+    if (u) {
+      if (u.beatsEl) { Array.prototype.forEach.call(u.beatsEl.children, function (d) { d.className = ''; }); }
+      if (u.nameEl) { Array.prototype.forEach.call(u.nameEl.children, function (d) { d.className = ''; }); }
+    }
+  }
+
+  /* ---------------- score mirroring ---------------- */
+  var lastStat = null;
+  function statValue() {
+    var sel = CFG.stat || '#score';
+    var el = document.querySelector(sel);
+    if (!el) { return null; }
+    var t = el.textContent || '';
+    if (CFG.stars) { return (t.match(/★/g) || []).length; }
+    var m = t.match(/\d+/);
+    return m ? parseInt(m[0], 10) : null;
+  }
+  function syncStat() {
+    var v = statValue();
+    if (v === null) { return; }
+    if (v !== lastStat) {
+      lastStat = v;
+      if (MGX.bestSet(v)) { flashBest(); }
+    }
+  }
+  function flashBest() {
+    var el = $('mgxBest');
+    if (!el) { return; }
+    el.style.transform = 'scale(1.12)';
+    setTimeout(function () { el.style.transform = ''; }, 220);
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot() {
+    installVolume();
+    if (bigOn()) { document.documentElement.classList.add('mgx-big'); }
+    buildBar();
+    loadPattern();
+    if (MGX.name()) { document.dispatchEvent(new CustomEvent('mgx-name', { detail: MGX.name() })); }
+    setInterval(syncStat, 400);
+    syncStat();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else { boot(); }
+
+  MGX.openName = openName;
+  MGX.openStudio = openStudio;
+})();
+
+
+</script>
+</body>
+</html>
