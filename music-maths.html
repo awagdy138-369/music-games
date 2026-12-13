@@ -229,6 +229,19 @@ html.mgx-big .mgx-bar{font-size:14px}
 .legend .sym{width:18px}
 
 </style>
+<style>
+/* How to play - rules panel added for Mr Ahmed Wagdy's classes */
+.howto{margin:2px 0 0;background:#fff;border-radius:16px;box-shadow:0 3px 0 rgba(43,36,64,.12);text-align:left;overflow:hidden}
+.howto>summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:14px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary .ht-q{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--teal,#2fb8a6);color:#fff;font-size:13px;line-height:21px;text-align:center}
+.howto>summary .ht-arrow{margin-left:auto;font-size:12px;opacity:.55;display:inline-block;transition:transform .15s}
+.howto[open]>summary .ht-arrow{transform:rotate(180deg)}
+.howto .ht-body{padding:0 14px 14px;font-size:13.5px;line-height:1.5}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin:0 0 6px}
+.howto .ht-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff8e2;font-size:12.5px;line-height:1.45}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -248,6 +261,18 @@ html.mgx-big .mgx-bar{font-size:14px}
 <p class="msg" id="msg">How many beats in all?</p>
 <div class="opts" id="opts"></div>
 <p class="legend" id="legend"></p>
+  <details class="howto">
+    <summary><span class="ht-q">?</span>How to play<span class="ht-arrow">▾</span></summary>
+    <div class="ht-body">
+      <ol>
+        <li>A row of notes appears. Count how many beats they add up to and tap the answer.</li>
+        <li>Easy uses quarter notes (1 beat), half notes (2) and whole notes (4), two notes in each question.</li>
+        <li>Harder adds eighth notes (half a beat) and dotted half notes (3), with two or three notes in each question.</li>
+        <li>10 questions, 10 points each. The legend at the bottom shows each note and its value.</li>
+      </ol>
+      <p class="ht-tip">Count in fours: a whole note is 4 beats, a half note 2 and a quarter note 1.</p>
+    </div>
+  </details>
 <p class="foot"><a href="index.html">← All games</a> · Music games with Mr Ahmed Wagdy</p>
 </div>
 <script>
