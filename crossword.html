@@ -240,6 +240,19 @@ html.mgx-big .mgx-bar{font-size:14px}
 #hiddenIn{position:absolute;left:-9999px;top:0;opacity:0;height:1px;width:1px;border:0}
 
 </style>
+<style>
+/* How to play - rules panel added for Mr Ahmed Wagdy's classes */
+.howto{margin:2px 0 0;background:#fff;border-radius:16px;box-shadow:0 3px 0 rgba(43,36,64,.12);text-align:left;overflow:hidden}
+.howto>summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:14px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary .ht-q{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--teal,#2fb8a6);color:#fff;font-size:13px;line-height:21px;text-align:center}
+.howto>summary .ht-arrow{margin-left:auto;font-size:12px;opacity:.55;display:inline-block;transition:transform .15s}
+.howto[open]>summary .ht-arrow{transform:rotate(180deg)}
+.howto .ht-body{padding:0 14px 14px;font-size:13.5px;line-height:1.5}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin:0 0 6px}
+.howto .ht-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff8e2;font-size:12.5px;line-height:1.45}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -260,6 +273,19 @@ html.mgx-big .mgx-bar{font-size:14px}
 </div>
 <input id="hiddenIn" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="type a letter">
 <p class="tiny">Green boxes are finished words. Red letters are wrong when you press Check.</p>
+  <details class="howto">
+    <summary><span class="ht-q">?</span>How to play<span class="ht-arrow">▾</span></summary>
+    <div class="ht-body">
+      <ol>
+        <li>Seven words are taken from a list of 22 music words every time you press New puzzle.</li>
+        <li>Tap a box to start a word: its number, its direction and its clue appear, with the number of letters.</li>
+        <li>Type with the keyboard or tap the letters on screen. A finished word turns green and scores 15 points.</li>
+        <li>Check marks wrong letters in red, and Hint fills one letter for 5 points off your score.</li>
+        <li>Every answer is a music word.</li>
+      </ol>
+      <p class="ht-tip">Read the clue aloud to the class and let them spell the answer together.</p>
+    </div>
+  </details>
 <p class="foot"><a href="index.html">← All games</a> · Music games with Mr Ahmed Wagdy</p>
 </div>
 <script>
