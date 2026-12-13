@@ -225,6 +225,19 @@ html.mgx-big .mgx-bar{font-size:14px}
 .row2 button{padding:16px 6px}
 
 </style>
+<style>
+/* How to play - rules panel added for Mr Ahmed Wagdy's classes */
+.howto{margin:2px 0 0;background:#fff;border-radius:16px;box-shadow:0 3px 0 rgba(43,36,64,.12);text-align:left;overflow:hidden}
+.howto>summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:14px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary .ht-q{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--teal,#2fb8a6);color:#fff;font-size:13px;line-height:21px;text-align:center}
+.howto>summary .ht-arrow{margin-left:auto;font-size:12px;opacity:.55;display:inline-block;transition:transform .15s}
+.howto[open]>summary .ht-arrow{transform:rotate(180deg)}
+.howto .ht-body{padding:0 14px 14px;font-size:13.5px;line-height:1.5}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin:0 0 6px}
+.howto .ht-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff8e2;font-size:12.5px;line-height:1.45}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -248,6 +261,18 @@ html.mgx-big .mgx-bar{font-size:14px}
   <button id="startBtn" class="violet" type="button">Start 60 seconds</button>
 </div>
 <p class="tiny">Act it out, no words. The team shouts the answer.</p>
+  <details class="howto">
+    <summary><span class="ht-q">?</span>How to play<span class="ht-arrow">▾</span></summary>
+    <div class="ht-body">
+      <ol>
+        <li>Twenty-four action cards, like Play the drums or Conduct an orchestra.</li>
+        <li>Pass the phone to the actor and press Start 60 seconds. One card shows at a time.</li>
+        <li>The team guesses out loud. Tap Guessed for 10 points and the next card, or Next card to skip it with no points.</li>
+        <li>At 60 seconds the round ends and shows how many cards the team guessed.</li>
+      </ol>
+      <p class="ht-tip">No words and no instrument noises with the mouth: act only.</p>
+    </div>
+  </details>
 <p class="foot"><a href="index.html">← All games</a> · Music games with Mr Ahmed Wagdy</p>
 </div>
 <script>
