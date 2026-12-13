@@ -227,6 +227,19 @@ html.mgx-big .mgx-bar{font-size:14px}
 .clock{font-size:clamp(12.5px,3.6vw,15px);font-weight:bold;opacity:.7}
 
 </style>
+<style>
+/* How to play - rules panel added for Mr Ahmed Wagdy's classes */
+.howto{margin:2px 0 0;background:#fff;border-radius:16px;box-shadow:0 3px 0 rgba(43,36,64,.12);text-align:left;overflow:hidden}
+.howto>summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:14px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary .ht-q{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--teal,#2fb8a6);color:#fff;font-size:13px;line-height:21px;text-align:center}
+.howto>summary .ht-arrow{margin-left:auto;font-size:12px;opacity:.55;display:inline-block;transition:transform .15s}
+.howto[open]>summary .ht-arrow{transform:rotate(180deg)}
+.howto .ht-body{padding:0 14px 14px;font-size:13.5px;line-height:1.5}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin:0 0 6px}
+.howto .ht-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff8e2;font-size:12.5px;line-height:1.45}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -249,6 +262,17 @@ html.mgx-big .mgx-bar{font-size:14px}
 <div class="row">
   <button id="startBtn" class="violet" type="button">Start</button>
 </div>
+  <details class="howto">
+    <summary><span class="ht-q">?</span>How to play<span class="ht-arrow">▾</span></summary>
+    <div class="ht-body">
+      <ol>
+        <li>60 seconds. A music fact appears, so tap TRUE or FALSE.</li>
+        <li>A right answer scores a point and grows your streak. A wrong one resets the streak and shows the right answer.</li>
+        <li>There are 26 facts and they are reshuffled every game, so each game is a sprint for a higher score.</li>
+      </ol>
+      <p class="ht-tip">Read the fact aloud and let the class vote before you tap.</p>
+    </div>
+  </details>
 <p class="foot"><a href="index.html">← All games</a> · Music games with Mr Ahmed Wagdy</p>
 </div>
 <script>
