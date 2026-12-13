@@ -202,6 +202,19 @@ html.mgx-big .mgx-bar{font-size:14px}
   .symbol.empty::after{content:"";display:block;width:52%;height:3px;border-radius:2px;background:#d6c7b6}
   .cup.pickable .cupBody{animation:glowPulse 1.5s ease-out infinite}
 </style>
+<style>
+/* How to play - rules panel added for Mr Ahmed Wagdy's classes */
+.howto{margin:2px 0 0;background:#fff;border-radius:16px;box-shadow:0 3px 0 rgba(43,36,64,.12);text-align:left;overflow:hidden}
+.howto>summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:14px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary .ht-q{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--teal,#2fb8a6);color:#fff;font-size:13px;line-height:21px;text-align:center}
+.howto>summary .ht-arrow{margin-left:auto;font-size:12px;opacity:.55;display:inline-block;transition:transform .15s}
+.howto[open]>summary .ht-arrow{transform:rotate(180deg)}
+.howto .ht-body{padding:0 14px 14px;font-size:13.5px;line-height:1.5}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin:0 0 6px}
+.howto .ht-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff8e2;font-size:12.5px;line-height:1.45}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -221,6 +234,18 @@ html.mgx-big .mgx-bar{font-size:14px}
   <div class="row">
     <button id="mainBtn" type="button">Shuffle</button>
   </div>
+  <details class="howto">
+    <summary><span class="ht-q">?</span>How to play<span class="ht-arrow">▾</span></summary>
+    <div class="ht-body">
+      <ol>
+        <li>Choose 3, 4 or 5 cups. One cup hides a rhythm symbol: ta, ti-ti or ta-fa-te-fe.</li>
+        <li>Press Shuffle: the cups move faster and faster, with a tick on each move.</li>
+        <li>Press STOP, then pick a cup. The symbol plays its rhythm when the cup is lifted.</li>
+        <li>Found x of y counts your correct picks, and Streak counts your picks in a row.</li>
+      </ol>
+      <p class="ht-tip">It is a guessing game, so use it to fix the sound of each symbol: ta is one sound, ti-ti is two, ta-fa-te-fe is four.</p>
+    </div>
+  </details>
   <p class="foot">♩ ta · ♫ ti-ti · ♬ ta-fa-te-fe — <a href="index.html">← All games</a></p>
 </div>
 <script>
