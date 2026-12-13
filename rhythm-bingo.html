@@ -231,6 +231,19 @@ html.mgx-big .mgx-bar{font-size:14px}
 .legend b{font-size:15px}
 
 </style>
+<style>
+/* How to play - rules panel added for Mr Ahmed Wagdy's classes */
+.howto{margin:2px 0 0;background:#fff;border-radius:16px;box-shadow:0 3px 0 rgba(43,36,64,.12);text-align:left;overflow:hidden}
+.howto>summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:14px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary .ht-q{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--teal,#2fb8a6);color:#fff;font-size:13px;line-height:21px;text-align:center}
+.howto>summary .ht-arrow{margin-left:auto;font-size:12px;opacity:.55;display:inline-block;transition:transform .15s}
+.howto[open]>summary .ht-arrow{transform:rotate(180deg)}
+.howto .ht-body{padding:0 14px 14px;font-size:13.5px;line-height:1.5}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin:0 0 6px}
+.howto .ht-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff8e2;font-size:12.5px;line-height:1.45}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -247,6 +260,18 @@ html.mgx-big .mgx-bar{font-size:14px}
   <button id="newBtn" class="violet" type="button">New card</button>
 </div>
 <p class="legend"><span><b>♩</b> one sound</span><span><b>♫</b> two sounds</span><span><b>·</b> rest</span></p>
+  <details class="howto">
+    <summary><span class="ht-q">?</span>How to play<span class="ht-arrow">▾</span></summary>
+    <div class="ht-body">
+      <ol>
+        <li>Your card has nine four-beat patterns built from one sound, two sounds and a rest.</li>
+        <li>Press Listen and hear the pattern, then tap the rhythm on your card that matches.</li>
+        <li>A right tap scores 10 points, and a wrong tap lets you listen again.</li>
+        <li>A full row, a column or a diagonal is BINGO, and New card reshuffles.</li>
+      </ol>
+      <p class="ht-tip">Chant ta for the one-sound note and ti-ti for the two-sound pair while the pattern plays.</p>
+    </div>
+  </details>
 <p class="foot"><a href="index.html">← All games</a> · Music games with Mr Ahmed Wagdy</p>
 </div>
 <script>
