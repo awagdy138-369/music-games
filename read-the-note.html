@@ -188,6 +188,19 @@ html.mgx-big .mgx-bar{font-size:14px}
 @media (min-width:1100px){ html.mgx-big .wrap{zoom:1.6} }
 
 </style>
+<style>
+/* How to play - rules panel added for Mr Ahmed Wagdy's classes */
+.howto{margin:2px 0 0;background:#fff;border-radius:16px;box-shadow:0 3px 0 rgba(43,36,64,.12);text-align:left;overflow:hidden}
+.howto>summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:14px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary .ht-q{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--teal,#2fb8a6);color:#fff;font-size:13px;line-height:21px;text-align:center}
+.howto>summary .ht-arrow{margin-left:auto;font-size:12px;opacity:.55;display:inline-block;transition:transform .15s}
+.howto[open]>summary .ht-arrow{transform:rotate(180deg)}
+.howto .ht-body{padding:0 14px 14px;font-size:13.5px;line-height:1.5}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin:0 0 6px}
+.howto .ht-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff8e2;font-size:12.5px;line-height:1.45}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -208,6 +221,18 @@ html.mgx-big .mgx-bar{font-size:14px}
     <button id="mainBtn" type="button">Start</button>
     <button id="againBtn" class="gold" type="button" disabled>Hear the note</button>
   </div>
+  <details class="howto">
+    <summary><span class="ht-q">?</span>How to play<span class="ht-arrow">▾</span></summary>
+    <div class="ht-body">
+      <ol>
+        <li>A note sits on the staff. Press its letter: C D E F G A B.</li>
+        <li>Hear the note plays it if you want to check by ear. The answer is shown after you press.</li>
+        <li>10 questions in three levels: only E F G A B in 1-4, then C4 to C5 in 5-7, then C4 up to A5 with ledger lines in 8-10.</li>
+        <li>One point for each right answer, and 7 or more gets the confetti.</li>
+      </ol>
+      <p class="ht-tip">Ask the class to count up the lines and spaces out loud before anyone presses.</p>
+    </div>
+  </details>
   <p class="foot"><a href="index.html">← All games</a></p>
 </div>
 
