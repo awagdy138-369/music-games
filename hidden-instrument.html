@@ -199,6 +199,19 @@ html.mgx-big .mgx-bar{font-size:14px}
 @media (min-width:1100px){ html.mgx-big .wrap{zoom:1.6} }
 
 </style>
+<style>
+/* How to play - rules panel added for Mr Ahmed Wagdy's classes */
+.howto{margin:2px 0 0;background:#fff;border-radius:16px;box-shadow:0 3px 0 rgba(43,36,64,.12);text-align:left;overflow:hidden}
+.howto>summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:14px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary .ht-q{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--teal,#2fb8a6);color:#fff;font-size:13px;line-height:21px;text-align:center}
+.howto>summary .ht-arrow{margin-left:auto;font-size:12px;opacity:.55;display:inline-block;transition:transform .15s}
+.howto[open]>summary .ht-arrow{transform:rotate(180deg)}
+.howto .ht-body{padding:0 14px 14px;font-size:13.5px;line-height:1.5}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin:0 0 6px}
+.howto .ht-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff8e2;font-size:12.5px;line-height:1.45}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -219,6 +232,18 @@ html.mgx-big .mgx-bar{font-size:14px}
     <button id="mainBtn" type="button">Start</button>
     <button id="againBtn" class="gold" type="button" disabled>Hear it again</button>
   </div>
+  <details class="howto">
+    <summary><span class="ht-q">?</span>How to play<span class="ht-arrow">▾</span></summary>
+    <div class="ht-body">
+      <ol>
+        <li>Press Start. One instrument plays a little tune: oud, violin, tabla or piano.</li>
+        <li>Tap the instrument you hear. Tap the speaker or Hear it again to listen once more before answering.</li>
+        <li>10 questions in three levels: a 4-note tune in questions 1-4, 5 notes in 5-7, and 6 notes played faster in 8-10.</li>
+        <li>A wrong answer plays the tune again on the right instrument, so you hear the difference.</li>
+      </ol>
+      <p class="ht-tip">The score is out of 10 and 7 or more gets the confetti. Listen to how the sound starts: plucked (oud), bowed (violin), drummed (tabla), struck keys (piano).</p>
+    </div>
+  </details>
   <p class="foot"><a href="index.html">← All games</a></p>
 </div>
 
