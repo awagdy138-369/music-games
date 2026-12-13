@@ -213,6 +213,19 @@ html.mgx-big .mgx-bar{font-size:14px}
 <style>
 .g svg.four{width:1.15em;height:1.15em;display:inline-block;vertical-align:-0.18em}
 </style>
+<style>
+/* How to play - rules panel added for Mr Ahmed Wagdy's classes */
+.howto{margin:2px 0 0;background:#fff;border-radius:16px;box-shadow:0 3px 0 rgba(43,36,64,.12);text-align:left;overflow:hidden}
+.howto>summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:14px;font-weight:bold;display:flex;align-items:center;gap:8px}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary .ht-q{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--teal,#2fb8a6);color:#fff;font-size:13px;line-height:21px;text-align:center}
+.howto>summary .ht-arrow{margin-left:auto;font-size:12px;opacity:.55;display:inline-block;transition:transform .15s}
+.howto[open]>summary .ht-arrow{transform:rotate(180deg)}
+.howto .ht-body{padding:0 14px 14px;font-size:13.5px;line-height:1.5}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin:0 0 6px}
+.howto .ht-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff8e2;font-size:12.5px;line-height:1.45}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -234,6 +247,19 @@ html.mgx-big .mgx-bar{font-size:14px}
   </div>
   <div class="tempo"><span>Slow</span><input id="tempo" type="range" min="60" max="150" value="90" aria-label="Speed"><span>Fast</span></div>
   <p class="msg" id="msg">4 boxes = 1 bar (4 beats). ta = 1 sound, ti-ti = 2 sounds, ta-fa-te-fe = 4 sounds.</p>
+  <details class="howto">
+    <summary><span class="ht-q">?</span>How to play<span class="ht-arrow">▾</span></summary>
+    <div class="ht-body">
+      <ol>
+        <li>Pick a symbol: ta (1 sound), ti-ti (2 sounds) or ta-fa-te-fe (4 sounds).</li>
+        <li>Tap a box to place it. Four boxes make one bar of four beats, and a filled box clears when you tap it again.</li>
+        <li>+ Bar adds another bar, as many as you like; - Bar removes the last one; New clears everything.</li>
+        <li>Play plays your bars, Loop keeps them going, and Slow and Fast change the tempo.</li>
+        <li>My name turns a name into a rhythm across the boxes.</li>
+      </ol>
+      <p class="ht-tip">There is no right answer here: let children build four bars, then clap them with the class.</p>
+    </div>
+  </details>
   <p class="foot"><a href="index.html">← All games</a></p>
 </div>
 <script>
